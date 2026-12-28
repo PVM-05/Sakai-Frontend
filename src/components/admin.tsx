@@ -1,0 +1,388 @@
+"use client";
+
+import { useState } from "react";
+import {
+  api,
+  errorText,
+  formatDate,
+  type AdminFeedback,
+  type AdminProduct,
+  type AdminRelease,
+  type User,
+} from "@/lib/api";
+import { useLoad } from "@/lib/use-load";
+import { RequireUser } from "./auth";
+
+/** Gửi thay đổi rồi tải lại danh sách, giữ lỗi để hiện trên trang. */
+function useChange(reload: () => Promise<void>) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function change(path: string, method: string, body: unknown) {
+    setBusy(true);
+    setError("");
+    try {
+      await api(path, method, body);
+      await reload();
+      return true;
+    } catch (reason) {
+      setError(errorText(reason));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { error, busy, change };
+}
+
+function ErrorLine({ text }: { text: string }) {
+  return text ? (
+    <p role="alert" className="my-4 text-bad">
+      {text}
+    </p>
+  ) : null;
+}
+
+const row = "flex flex-wrap items-start justify-between gap-4 border-b border-line py-4";
+
+function Products() {
+  const { data, error: loadError, reload } = useLoad<AdminProduct[]>("/admin/products");
+  const { error, busy, change } = useChange(reload);
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const body = {
+      name: values.get("name"),
+      slug: values.get("slug"),
+      summary: values.get("summary"),
+      description: values.get("description"),
+      image_path: values.get("image_path") || null,
+      is_published: values.get("is_published") === "on",
+    };
+    const saved = editing
+      ? await change(`/admin/products/${editing.id}`, "PUT", body)
+      : await change("/admin/products", "POST", body);
+    if (saved) {
+      form.reset();
+      setEditing(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4 self-start">
+        <h2 className="text-xl font-semibold">
+          {editing ? `Sửa ${editing.name}` : "Thêm sản phẩm"}
+        </h2>
+        <label className="block">
+          Tên sản phẩm
+          <input className="field" name="name" defaultValue={editing?.name} maxLength={100} required />
+        </label>
+        <label className="block">
+          Đường dẫn
+          <input
+            className="field"
+            name="slug"
+            placeholder="ten-san-pham"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            title="Chữ thường không dấu, số và gạch ngang"
+            defaultValue={editing?.slug}
+            maxLength={100}
+            required
+          />
+        </label>
+        <label className="block">
+          Mô tả ngắn
+          <textarea
+            className="field"
+            name="summary"
+            rows={2}
+            defaultValue={editing?.summary}
+            maxLength={300}
+            required
+          />
+        </label>
+        <label className="block">
+          Mô tả đầy đủ
+          <textarea
+            className="field"
+            name="description"
+            rows={6}
+            defaultValue={editing?.description}
+          />
+        </label>
+        <label className="block">
+          Ảnh trong thư mục public
+          <input
+            className="field"
+            name="image_path"
+            placeholder="/ten-anh.webp"
+            defaultValue={editing?.image_path ?? ""}
+          />
+        </label>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            className="size-5 accent-accent"
+            name="is_published"
+            type="checkbox"
+            defaultChecked={editing?.is_published}
+          />
+          Hiện trên trang chủ
+        </label>
+        <ErrorLine text={error} />
+        <div className="flex flex-wrap gap-3">
+          <button className="button button-primary" disabled={busy}>
+            Lưu sản phẩm
+          </button>
+          {editing && (
+            <button type="button" className="button" onClick={() => setEditing(null)}>
+              Bỏ sửa
+            </button>
+          )}
+        </div>
+      </form>
+      <div>
+        <ErrorLine text={loadError} />
+        {data?.length === 0 && <p className="text-muted">Chưa có sản phẩm nào.</p>}
+        <ul>
+          {data?.map((product) => (
+            <li key={product.id} className={row}>
+              <div className="min-w-0">
+                <p className="font-medium break-words">{product.name}</p>
+                <p className="mt-1 text-sm break-all text-muted">
+                  /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
+                </p>
+              </div>
+              <button className="button" onClick={() => setEditing(product)}>
+                Sửa
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Releases() {
+  const { data: products, error: productError } = useLoad<AdminProduct[]>("/admin/products");
+  const { data, error: loadError, reload } = useLoad<AdminRelease[]>("/admin/releases");
+  const { error, busy, change } = useChange(reload);
+  const [editing, setEditing] = useState<AdminRelease | null>(null);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const body = {
+      product_id: Number(values.get("product_id")),
+      version: values.get("version"),
+      download_url: values.get("download_url"),
+      notes: values.get("notes"),
+      is_published: values.get("is_published") === "on",
+    };
+    const saved = editing
+      ? await change(`/admin/releases/${editing.id}`, "PUT", body)
+      : await change("/admin/releases", "POST", body);
+    if (saved) {
+      form.reset();
+      setEditing(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4 self-start">
+        <h2 className="text-xl font-semibold">
+          {editing ? `Sửa bản ${editing.version}` : "Thêm phiên bản"}
+        </h2>
+        <label className="block">
+          Sản phẩm
+          <select
+            key={products ? "ready" : "loading"}
+            className="field"
+            name="product_id"
+            defaultValue={editing?.product_id}
+            required
+          >
+            {products?.map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          Số phiên bản
+          <input
+            className="field"
+            name="version"
+            defaultValue={editing?.version}
+            maxLength={50}
+            required
+          />
+        </label>
+        <label className="block">
+          Liên kết tải
+          <input
+            className="field"
+            name="download_url"
+            type="url"
+            placeholder="https://"
+            defaultValue={editing?.download_url}
+            required
+          />
+        </label>
+        <label className="block">
+          Ghi chú
+          <textarea className="field" name="notes" rows={5} defaultValue={editing?.notes} />
+        </label>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            className="size-5 accent-accent"
+            name="is_published"
+            type="checkbox"
+            defaultChecked={editing?.is_published}
+          />
+          Hiện trên trang sản phẩm
+        </label>
+        <ErrorLine text={error} />
+        <div className="flex flex-wrap gap-3">
+          <button className="button button-primary" disabled={busy}>
+            Lưu phiên bản
+          </button>
+          {editing && (
+            <button type="button" className="button" onClick={() => setEditing(null)}>
+              Bỏ sửa
+            </button>
+          )}
+        </div>
+      </form>
+      <div>
+        <ErrorLine text={loadError || productError} />
+        {data?.length === 0 && <p className="text-muted">Chưa có phiên bản nào.</p>}
+        <ul>
+          {data?.map((release) => (
+            <li key={release.id} className={row}>
+              <div className="min-w-0">
+                <p className="font-medium break-words">
+                  {products?.find((product) => product.id === release.product_id)?.name}{" "}
+                  {release.version}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {release.is_published ? "Đang hiện" : "Đang ẩn"}, {release.download_count} lượt
+                  tải, tạo ngày {formatDate(release.created_at)}
+                </p>
+              </div>
+              <button className="button" onClick={() => setEditing(release)}>
+                Sửa
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Users({ currentId }: { currentId: number }) {
+  const { data, error: loadError, reload } = useLoad<User[]>("/admin/users");
+  const { error, busy, change } = useChange(reload);
+  return (
+    <>
+      <ErrorLine text={error || loadError} />
+      <ul>
+        {data?.map((user) => (
+          <li key={user.id} className={row}>
+            <div className="min-w-0">
+              <p className="font-medium break-words">{user.name}</p>
+              <p className="mt-1 text-sm break-all text-muted">
+                {user.email}, {user.is_admin ? "quản trị" : "người dùng"}
+                {user.is_active ? "" : ", đã khóa"}
+              </p>
+            </div>
+            {user.id !== currentId && (
+              <button
+                className="button"
+                disabled={busy}
+                onClick={() =>
+                  change(`/admin/users/${user.id}`, "PATCH", { is_active: !user.is_active })
+                }
+              >
+                {user.is_active ? "Khóa" : "Mở khóa"}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function FeedbackList() {
+  const { data, error: loadError, reload } = useLoad<AdminFeedback[]>("/admin/feedback");
+  const { error, busy, change } = useChange(reload);
+  return (
+    <>
+      <ErrorLine text={error || loadError} />
+      {data?.length === 0 && <p className="text-muted">Chưa có góp ý nào.</p>}
+      <ul>
+        {data?.map((item) => (
+          <li key={item.id} className={row}>
+            <div className="min-w-0 flex-1 basis-72">
+              <p className="break-words whitespace-pre-line">{item.message}</p>
+              <p className="mt-1 text-sm break-all text-muted">
+                {item.user.email}, {formatDate(item.created_at)}
+              </p>
+            </div>
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() =>
+                change(`/admin/feedback/${item.id}`, "PATCH", { is_resolved: !item.is_resolved })
+              }
+            >
+              {item.is_resolved ? "Mở lại" : "Đánh dấu đã xử lý"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+const sections = { products: "Sản phẩm", releases: "Phiên bản", users: "Người dùng", feedback: "Góp ý" };
+type Section = keyof typeof sections;
+
+export function Admin() {
+  const [section, setSection] = useState<Section>("products");
+  return (
+    <RequireUser admin>
+      {(user) => (
+        <div className="page">
+          <h1 className="text-3xl font-semibold">Quản trị</h1>
+          <div className="mt-6 mb-8 flex flex-wrap gap-2 border-b border-line">
+            {(Object.keys(sections) as Section[]).map((key) => (
+              <button
+                key={key}
+                aria-pressed={section === key}
+                onClick={() => setSection(key)}
+                className={`min-h-11 cursor-pointer border-b-2 px-3 ${
+                  section === key ? "border-accent" : "border-transparent text-muted hover:text-ink"
+                }`}
+              >
+                {sections[key]}
+              </button>
+            ))}
+          </div>
+          {section === "products" && <Products />}
+          {section === "releases" && <Releases />}
+          {section === "users" && <Users currentId={user.id} />}
+          {section === "feedback" && <FeedbackList />}
+        </div>
+      )}
+    </RequireUser>
+  );
+}

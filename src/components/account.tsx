@@ -1,0 +1,102 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { api, errorText, formatDate, type Feedback } from "@/lib/api";
+import { useLoad } from "@/lib/use-load";
+import { RequireUser, useAuth } from "./auth";
+
+function FeedbackBox() {
+  const { data, error: loadError, reload } = useLoad<Feedback[]>("/feedback");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(true);
+    setError("");
+    try {
+      await api("/feedback", "POST", Object.fromEntries(new FormData(form)));
+      form.reset();
+      await reload();
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shownError = error || loadError;
+  return (
+    <section className="mt-12">
+      <h2 className="text-2xl font-semibold">Góp ý và báo lỗi</h2>
+      <form onSubmit={submit} className="mt-5">
+        <label className="block">
+          Nội dung
+          <textarea className="field" name="message" rows={4} maxLength={5000} required />
+        </label>
+        {shownError && (
+          <p role="alert" className="mt-3 text-bad">
+            {shownError}
+          </p>
+        )}
+        <button className="button button-primary mt-4" disabled={busy}>
+          Gửi góp ý
+        </button>
+      </form>
+      {data && data.length > 0 && (
+        <ul className="mt-8 border-t border-line">
+          {data.map((item) => (
+            <li key={item.id} className="border-b border-line py-4">
+              <p className="break-words whitespace-pre-line">{item.message}</p>
+              <p className="mt-1 text-sm text-muted">
+                {formatDate(item.created_at)}, {item.is_resolved ? "đã xử lý" : "đang chờ xử lý"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function Account() {
+  const { setUser } = useAuth();
+  const router = useRouter();
+  const [error, setError] = useState("");
+
+  async function logout() {
+    try {
+      await api("/auth/logout", "POST");
+      setUser(null);
+      router.push("/");
+    } catch (reason) {
+      setError(errorText(reason));
+    }
+  }
+
+  return (
+    <RequireUser>
+      {(user) => (
+        <div className="page max-w-3xl">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-semibold break-words">{user.name}</h1>
+              <p className="mt-2 break-all text-muted">{user.email}</p>
+            </div>
+            <button className="button" onClick={logout}>
+              Đăng xuất
+            </button>
+          </div>
+          {error && (
+            <p role="alert" className="mt-4 text-bad">
+              {error}
+            </p>
+          )}
+          <FeedbackBox key={user.id} />
+        </div>
+      )}
+    </RequireUser>
+  );
+}

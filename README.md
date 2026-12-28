@@ -1,0 +1,31 @@
+# Sakai Frontend
+
+Website giới thiệu và phân phối các sản phẩm của Sakai. Viết bằng Next.js, TypeScript và Tailwind CSS. Dữ liệu lấy từ [Sakai Backend](https://github.com/PVM-05/Sakai-Backend).
+
+## Chạy trên máy
+
+Cần Node.js 24. Chạy Sakai Backend trước, rồi mở PowerShell tại thư mục này:
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Mở http://localhost:3000.
+
+## Kiểm tra
+
+```powershell
+npm run lint
+npm run build
+```
+
+## Cấu trúc
+
+- `src/app`: các trang và đường dẫn
+- `src/components`: thành phần giao diện
+- `src/lib/api.ts`: hàm gọi API và kiểu dữ liệu
+- `public`: ảnh sản phẩm
+
+Trình duyệt gọi `/api/...` trên cùng tên miền với website, Next.js chuyển tiếp đến `BACKEND_URL`. Giá trị này được đọc lúc build, nên đổi địa chỉ thì cần build lại.
