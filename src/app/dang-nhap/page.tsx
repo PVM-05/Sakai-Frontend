@@ -1,3 +1,5 @@
+// EN: Login page.
+// VI: Trang đăng nhập.
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
 

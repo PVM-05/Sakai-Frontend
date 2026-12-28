@@ -1,3 +1,5 @@
+// EN: Registration page.
+// VI: Trang đăng ký.
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
 

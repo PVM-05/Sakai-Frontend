@@ -1,3 +1,5 @@
+// EN: Account page: user details, logout and feedback.
+// VI: Trang tài khoản: thông tin người dùng, đăng xuất và góp ý.
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -6,6 +8,8 @@ import { api, errorText, formatDate, type Feedback } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { RequireUser, useAuth } from "./auth";
 
+// EN: Sends feedback and lists what this user has sent, with its status.
+// VI: Gửi góp ý và liệt kê những góp ý người dùng đã gửi kèm trạng thái.
 function FeedbackBox() {
   const { data, error: loadError, reload } = useLoad<Feedback[]>("/feedback");
   const [error, setError] = useState("");
@@ -66,6 +70,8 @@ export function Account() {
   const router = useRouter();
   const [error, setError] = useState("");
 
+  // EN: The server clears the cookie first, then the page forgets the user.
+  // VI: Máy chủ xóa cookie trước, sau đó trang mới bỏ thông tin người dùng.
   async function logout() {
     try {
       await api("/auth/logout", "POST");

@@ -1,3 +1,5 @@
+// EN: Product list on the home page.
+// VI: Danh sách sản phẩm ở trang chủ.
 "use client";
 
 import Image from "next/image";
@@ -5,6 +7,10 @@ import Link from "next/link";
 import { type Product } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 
+// EN: Handles four states: error, loading, empty and loaded. The first image loads at once,
+// the others when scrolled to.
+// VI: Xử lý bốn trạng thái: lỗi, đang tải, trống và có dữ liệu. Ảnh đầu tải ngay, các ảnh sau
+// tải khi cuộn tới.
 export function ProductList() {
   const { data, error } = useLoad<Product[]>("/products");
   if (error) {

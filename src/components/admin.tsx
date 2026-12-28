@@ -1,3 +1,5 @@
+// EN: Administration page with four sections: products, versions, users and feedback.
+// VI: Trang quản trị gồm bốn mục: sản phẩm, phiên bản, người dùng và góp ý.
 "use client";
 
 import { useState } from "react";
@@ -13,6 +15,7 @@ import {
 import { useLoad } from "@/lib/use-load";
 import { RequireUser } from "./auth";
 
+// EN: Sends a change, reloads the list and keeps any error to display.
 /** Gửi thay đổi rồi tải lại danh sách, giữ lỗi để hiện trên trang. */
 function useChange(reload: () => Promise<void>) {
   const [error, setError] = useState("");
@@ -44,6 +47,10 @@ function ErrorLine({ text }: { text: string }) {
 
 const row = "flex flex-wrap items-start justify-between gap-4 border-b border-line py-4";
 
+// EN: One form for adding and editing. The key forces React to rebuild it with the values of
+// the selected row.
+// VI: Một biểu mẫu cho cả thêm và sửa. Thuộc tính key buộc React dựng lại biểu mẫu với giá trị
+// của dòng được chọn.
 function Products() {
   const { data, error: loadError, reload } = useLoad<AdminProduct[]>("/admin/products");
   const { error, busy, change } = useChange(reload);
@@ -166,6 +173,8 @@ function Products() {
   );
 }
 
+// EN: Works like Products, but each version must belong to a product.
+// VI: Hoạt động giống Products, nhưng mỗi phiên bản phải thuộc một sản phẩm.
 function Releases() {
   const { data: products, error: productError } = useLoad<AdminProduct[]>("/admin/products");
   const { data, error: loadError, reload } = useLoad<AdminRelease[]>("/admin/releases");
@@ -287,6 +296,8 @@ function Releases() {
   );
 }
 
+// EN: The administrator's own row has no lock button. The backend enforces the same rule.
+// VI: Dòng của chính quản trị viên không có nút khóa. Backend cũng kiểm tra quy tắc này.
 function Users({ currentId }: { currentId: number }) {
   const { data, error: loadError, reload } = useLoad<User[]>("/admin/users");
   const { error, busy, change } = useChange(reload);
@@ -321,6 +332,8 @@ function Users({ currentId }: { currentId: number }) {
   );
 }
 
+// EN: All feedback, with a button to mark each item as handled.
+// VI: Toàn bộ góp ý, kèm nút đánh dấu đã xử lý.
 function FeedbackList() {
   const { data, error: loadError, reload } = useLoad<AdminFeedback[]>("/admin/feedback");
   const { error, busy, change } = useChange(reload);

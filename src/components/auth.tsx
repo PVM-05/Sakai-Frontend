@@ -1,3 +1,5 @@
+// EN: Login state shared by the whole website through React Context.
+// VI: Trạng thái đăng nhập dùng chung cho cả website qua React Context.
 "use client";
 
 import Link from "next/link";
@@ -5,6 +7,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { api, ApiError, errorText, type User } from "@/lib/api";
 
 type Auth = {
+  // EN: undefined while checking, null when not logged in.
   /** undefined khi đang kiểm tra, null khi chưa đăng nhập */
   user: User | null | undefined;
   error: string;
@@ -13,6 +16,10 @@ type Auth = {
 
 const AuthContext = createContext<Auth | null>(null);
 
+// EN: Asks the backend once who is logged in. The cookie is HttpOnly, so JavaScript cannot
+// read it directly.
+// VI: Hỏi backend một lần xem ai đang đăng nhập. Cookie là HttpOnly nên JavaScript không đọc
+// trực tiếp được.
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>();
   const [error, setError] = useState("");
@@ -35,6 +42,8 @@ export function useAuth(): Auth {
   return auth;
 }
 
+// EN: Only decides what to display. The real permission check happens in the backend on every
+// request.
 /** Chỉ để hiển thị đúng trang. Quyền thật do backend kiểm tra ở từng yêu cầu. */
 export function RequireUser({
   admin = false,

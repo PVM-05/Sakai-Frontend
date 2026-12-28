@@ -1,3 +1,5 @@
+// EN: Shown for any address that does not exist (404).
+// VI: Hiện khi địa chỉ không tồn tại (404).
 import Link from "next/link";
 
 export default function NotFound() {

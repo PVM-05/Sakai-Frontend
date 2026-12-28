@@ -1,3 +1,7 @@
+// EN: Top navigation. The links depend on whether the visitor is logged in and is an
+// administrator.
+// VI: Thanh điều hướng trên cùng. Các liên kết thay đổi theo trạng thái đăng nhập và quyền
+// quản trị.
 "use client";
 
 import Link from "next/link";

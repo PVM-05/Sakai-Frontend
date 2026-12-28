@@ -1,3 +1,5 @@
+// EN: Frame shared by every page: font, login state, header and footer.
+// VI: Khung chung của mọi trang: phông chữ, trạng thái đăng nhập, đầu trang và chân trang.
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { AuthProvider } from "@/components/auth";

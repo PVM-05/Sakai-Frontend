@@ -1,3 +1,7 @@
+// EN: Product page. [slug] in the folder name matches any product, for example
+// /san-pham/sakai-studio.
+// VI: Trang sản phẩm. [slug] trong tên thư mục khớp với mọi sản phẩm, ví dụ
+// /san-pham/sakai-studio.
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProductDetail } from "@/components/product-detail";

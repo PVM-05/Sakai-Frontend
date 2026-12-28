@@ -1,3 +1,6 @@
+// EN: One form for both login and registration, because they differ only in the name field and
+// the password rules.
+// VI: Một biểu mẫu cho cả đăng nhập và đăng ký, vì hai bên chỉ khác ô tên và quy tắc mật khẩu.
 "use client";
 
 import Link from "next/link";
@@ -14,6 +17,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // EN: Sends the form, clears the password from the page, then opens the account page.
+  // VI: Gửi biểu mẫu, xóa mật khẩu khỏi trang rồi mở trang tài khoản.
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;

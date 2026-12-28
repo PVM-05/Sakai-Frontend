@@ -1,3 +1,5 @@
+// EN: Home page, address "/".
+// VI: Trang chủ, địa chỉ "/".
 import { ProductList } from "@/components/product-list";
 
 export default function Home() {

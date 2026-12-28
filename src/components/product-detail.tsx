@@ -1,3 +1,5 @@
+// EN: Product page: description, image and the versions available for download.
+// VI: Trang sản phẩm: mô tả, hình ảnh và các phiên bản có thể tải.
 "use client";
 
 import Image from "next/image";
@@ -5,6 +7,10 @@ import { use } from "react";
 import { formatDate, type ProductDetail as Product, type Release } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 
+// EN: The newest version comes first and has the highlighted button. A plain link is used
+// because the backend redirects to a file.
+// VI: Bản mới nhất đứng đầu và có nút nổi bật. Dùng thẻ liên kết thường vì backend chuyển
+// hướng đến tệp.
 function Releases({ releases }: { releases: Release[] }) {
   if (releases.length === 0) {
     return <p className="mt-4 text-muted">Chưa có bản nào được phát hành.</p>;
@@ -35,6 +41,9 @@ function Releases({ releases }: { releases: Release[] }) {
   );
 }
 
+// EN: In this Next.js version params is a Promise, and use() waits for it inside a Suspense
+// boundary.
+// VI: Ở phiên bản Next.js này, params là một Promise và use() chờ giá trị bên trong Suspense.
 export function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { data, error } = useLoad<Product>(`/products/${encodeURIComponent(slug)}`);
