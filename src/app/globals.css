@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-chrome: #16171e;
-  --color-workspace: #1d1f29;
-  --color-panel: #252733;
-  --color-line: #363949;
-  --color-ink: #f0f0f7;
-  --color-muted: #b8bed1;
-  --color-accent: #b9a6fa;
-  --color-accent-strong: #cdbffc;
-  --color-good: #6ccb8f;
-  --color-bad: #ff9a92;
-  --font-sans: var(--font-be-vietnam), "Segoe UI", sans-serif;
+  --color-chrome: #fffdf7;
+  --color-workspace: #faf7ef;
+  --color-panel: #fffdf8;
+  --color-line: #ddd8ce;
+  --color-ink: #192531;
+  --color-muted: #555951;
+  --color-accent: #bd4024;
+  --color-accent-strong: #9c311c;
+  --color-good: #22694e;
+  --color-bad: #a42316;
+  --font-sans: "Be Vietnam Pro", "Segoe UI", sans-serif;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -49,5 +49,338 @@
 
   .panel {
     @apply rounded-lg border border-line bg-panel p-5 sm:p-6;
+  }
+}
+
+.wrap {
+  width: min(1160px, 88%);
+  margin: auto;
+}
+.top,
+.top nav,
+.brand,
+.darkbtn,
+.toolbar,
+.filters,
+.filters button,
+.search,
+.cover span,
+summary,
+.eyebrow {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+  min-height: 78px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.brand {
+  gap: 10px;
+  font:
+    bold 35px Georgia,
+    serif;
+  letter-spacing: -2px;
+}
+.top nav {
+  gap: 38px;
+}
+.top nav a,
+.top > div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.top a:not(.darkbtn):hover,
+summary:hover {
+  color: var(--color-accent);
+}
+.darkbtn,
+.filters button[aria-pressed="true"] {
+  background: #192531;
+  color: white;
+  border-color: #192531;
+}
+.darkbtn {
+  border-radius: 8px;
+  padding: 0 21px;
+  gap: 6px;
+}
+.darkbtn:hover {
+  background: #364553;
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  background: #faf3e6;
+  border-bottom: 1px solid #dfd6c7;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/_next/image?url=%2Fronin.png&w=1920&q=75") right center/auto 100% no-repeat;
+  mask-image: linear-gradient(to right, transparent 40%, black 65%);
+  z-index: -1;
+}
+.hero .wrap {
+  padding-block: clamp(42px, 4vw, 68px);
+}
+.eyebrow {
+  gap: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #ae371e;
+  font-weight: 700;
+}
+.eyebrow:before {
+  content: "";
+  width: 36px;
+  border-top: 2px solid;
+}
+.hero h1,
+.toolbar h2,
+.info h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: bold;
+}
+.hero h1 {
+  font-size: clamp(48px, 5.35vw, 84px);
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  margin: 17px 0 20px;
+}
+.hero em {
+  color: #bd4024;
+}
+.intro {
+  max-width: min(455px, 44%);
+  line-height: 1.75;
+  color: #37424a;
+  font-size: 16px;
+  margin-bottom: 26px;
+}
+.hero .button {
+  min-height: 50px;
+  border-radius: 8px;
+  font-size: 15px;
+  padding-inline: 23px;
+}
+#san-pham,
+.info {
+  padding: 44px 0 58px;
+}
+.toolbar {
+  gap: 28px;
+  margin-bottom: 27px;
+}
+.toolbar h2,
+.info h2 {
+  font-size: clamp(32px, 3vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.filters {
+  gap: 8px;
+}
+.filters button,
+.search {
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 24px;
+  border: 1px solid #d6d2c8;
+  padding: 0 17px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filters button:hover,
+.search:focus-within {
+  border-color: #243344;
+}
+.search {
+  margin-left: auto;
+  background: #fffdf7;
+  color: #626866;
+  cursor: text;
+  font-weight: 400;
+}
+.search input {
+  outline: none;
+  width: 195px;
+  color: #192531;
+}
+.card {
+  border: 1px solid #ded8cc;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.card:hover {
+  box-shadow: 0 8px 24px #321f0a14;
+  border-color: #b6a994;
+}
+.cover {
+  aspect-ratio: 2.18;
+  background: url("/_next/image?url=%2Fcovers.png&w=1200&q=75") center/auto 304%;
+  position: relative;
+}
+.cover span {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  border-radius: 20px;
+  padding: 6px 12px;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fffaf0;
+}
+.caption {
+  padding: 19px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.caption h3 {
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.caption p,
+.info p {
+  color: #555951;
+  line-height: 1.7;
+}
+.caption p {
+  flex: 1;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+.info,
+.info details {
+  border-top: 1px solid #ddd8ce;
+}
+.info h2 {
+  margin-bottom: 28px;
+}
+summary {
+  gap: 10px;
+  cursor: pointer;
+  padding: 20px 0;
+  font-weight: 500;
+}
+summary:after {
+  content: "+";
+  margin-left: auto;
+}
+details[open] summary:after {
+  content: "−";
+}
+.info details p {
+  padding: 0 0 24px 28px;
+}
+@media (min-width: 1600px) {
+  .hero:before {
+    background-size: max(1000px, 56%) auto;
+  }
+}
+@media (max-width: 1080px) {
+  .hero:before {
+    mask-image: linear-gradient(to right, transparent 33%, black 68%);
+    background-position: calc(100% + 88px) center;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .search input {
+    width: 140px;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .top nav {
+    gap: 20px;
+  }
+}
+@media (max-width: 900px) {
+  .top nav {
+    display: none;
+  }
+  .hero:before {
+    background-position: calc(100% + 140px) center;
+  }
+  .toolbar h2 {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .wrap {
+    width: 90%;
+  }
+  .top {
+    min-height: 65px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 27px;
+    gap: 5px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .darkbtn {
+    padding: 0 12px;
+  }
+  .hero .wrap {
+    padding: 32px 0 55vw;
+  }
+  .hero:before {
+    background-position: bottom right;
+    background-size: 110% auto;
+    mask-image: linear-gradient(to top, black 39vw, transparent 55vw);
+  }
+  .hero h1 {
+    font-size: clamp(39px, 11vw, 60px);
+  }
+  .intro {
+    max-width: 100%;
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .filters button {
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .search,
+  .search input {
+    width: 100%;
+  }
+  .search input {
+    min-width: 0;
+  }
+  .toolbar {
+    margin-bottom: 20px;
+  }
+  #san-pham,
+  .info {
+    padding: 30px 0;
+  }
+}
+@media (max-width: 370px) {
+  .top {
+    flex-wrap: wrap;
+  }
+  .filters button {
+    padding: 0 9px;
   }
 }

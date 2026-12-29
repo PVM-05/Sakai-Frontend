@@ -1,54 +1,125 @@
-// EN: Product list on the home page.
-// VI: Danh sách sản phẩm ở trang chủ.
 "use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { type Product } from "@/lib/api";
+import Image from "next/image";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Search,
+  Sparkles,
+  Wrench,
+  LayoutGrid,
+} from "lucide-react";
+import { type Product, money } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 
-// EN: Handles four states: error, loading, empty and loaded. The first image loads at once,
-// the others when scrolled to.
-// VI: Xử lý bốn trạng thái: lỗi, đang tải, trống và có dữ liệu. Ảnh đầu tải ngay, các ảnh sau
-// tải khi cuộn tới.
+const filters = [
+  ["all", "Tất cả", LayoutGrid],
+  ["skill", "Skill AI", Sparkles],
+  ["tool", "Tool", Wrench],
+] as const;
+const normalize = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
 export function ProductList() {
-  const { data, error } = useLoad<Product[]>("/products");
-  if (error) {
-    return (
-      <p role="alert" className="text-bad">
-        {error}
-      </p>
-    );
-  }
-  if (!data) return <p className="text-muted">Đang tải danh sách sản phẩm</p>;
-  if (data.length === 0) return <p className="text-muted">Chưa có sản phẩm nào.</p>;
+  const { data, error, reload } = useLoad<Product[]>("/products");
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const products = data?.filter(
+    (p) =>
+      (filter === "all" || filter === p.category) &&
+      normalize(p.name + " " + p.summary).includes(normalize(query.trim())),
+  );
   return (
-    <ul className="space-y-16">
-      {data.map((product, index) => (
-        <li key={product.id} className="grid items-center gap-8 lg:grid-cols-[1fr_2fr]">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-semibold break-words">{product.name}</h2>
-            <p className="mt-3 text-muted">{product.summary}</p>
-            <Link
-              href={`/san-pham/${product.slug}`}
-              className={`button mt-6 ${index === 0 ? "button-primary" : ""}`}
+    <section id="san-pham">
+      <div className="toolbar">
+        <h2>Kho sản phẩm</h2>
+        <div className="filters">
+          {filters.map(([key, name, Icon]) => (
+            <button
+              key={key}
+              aria-pressed={key === filter}
+              onClick={() => setFilter(key)}
             >
-              Xem {product.name}
+              <Icon size={16} />
+              {name}
+            </button>
+          ))}
+        </div>
+        <label className="search">
+          <Search size={18} />
+          <input
+            type="search"
+            aria-label="Tìm sản phẩm"
+            placeholder="Tìm sản phẩm..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      {error ? (
+        <p role="alert">
+          {error}{" "}
+          <button className="button" onClick={reload}>
+            Thử lại
+          </button>
+        </p>
+      ) : !products ? (
+        <p>Đang tải sản phẩm…</p>
+      ) : !products.length ? (
+        <p>
+          Không tìm thấy sản phẩm.{" "}
+          <button
+            className="button"
+            onClick={() => {
+              setQuery("");
+              setFilter("all");
+            }}
+          >
+            Xem tất cả
+          </button>
+        </p>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p) => (
+            <Link className="card" href={"/san-pham/" + p.slug} key={p.id}>
+              <div
+                className="cover"
+                style={{ backgroundPositionY: ((p.id - 1) % 3) * 50 + "%" }}
+              >
+                {p.image_path && p.image_path !== "/xoa-phu-de.webp" && (
+                  <Image
+                    src={p.image_path}
+                    fill
+                    alt=""
+                    sizes="400px"
+                    className="object-cover"
+                  />
+                )}
+                <span>
+                  {p.category === "skill" ? (
+                    <>
+                      <Sparkles size={14} /> Skill AI
+                    </>
+                  ) : (
+                    <>
+                      <Wrench size={14} /> Tool
+                    </>
+                  )}
+                </span>
+              </div>
+              <div className="caption">
+                <h3>{p.name}</h3>
+                <p>{p.summary}</p>
+                <div className="flex items-center justify-between border-t border-line pt-4 font-semibold">
+                  <span className={p.price ? "text-accent" : "text-good"}>
+                    {money(p.price)}
+                  </span>
+                  <ArrowUpRight size={21} />
+                </div>
+              </div>
             </Link>
-          </div>
-          {product.image_path && (
-            <Image
-              src={product.image_path}
-              alt={`Màn hình ${product.name}`}
-              width={1600}
-              height={851}
-              loading={index === 0 ? "eager" : "lazy"}
-              sizes="(max-width: 1024px) 100vw, 720px"
-              className="h-auto w-full rounded-lg border border-line"
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

@@ -16,6 +16,8 @@ export type Release = { id: number; version: string; notes: string; created_at: 
 export type Product = {
   id: number;
   slug: string;
+  category: "skill" | "tool";
+  price: number;
   name: string;
   summary: string;
   image_path: string | null;
@@ -88,4 +90,8 @@ export function errorText(error: unknown): string {
 
 export function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("vi-VN");
+}
+
+export function money(price:number){
+ return price?price.toLocaleString("vi-VN")+" ₫":"Miễn phí";
 }
