@@ -32,7 +32,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       );
       form.reset();
       setUser(user);
-      router.push("/tai-khoan");
+      const slug=sessionStorage.getItem("purchase");
+      sessionStorage.removeItem("purchase");
+      router.push(slug ? "/san-pham/"+encodeURIComponent(slug) : "/tai-khoan");
     } catch (reason) {
       setError(errorText(reason));
     } finally {

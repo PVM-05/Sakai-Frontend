@@ -29,3 +29,7 @@ npm run build
 - `public`: ảnh sản phẩm
 
 Trình duyệt gọi `/api/...` trên cùng tên miền với website, Next.js chuyển tiếp đến `BACKEND_URL`. Giá trị này được đọc lúc build, nên đổi địa chỉ thì cần build lại.
+
+## Cửa hàng
+
+Trong Quản trị, thêm sản phẩm thuộc nhóm Skill AI hoặc Tool và đặt giá theo đồng. Giá 0 cho phép khách tải miễn phí. Thêm phiên bản cùng liên kết HTTPS trong mục Phiên bản. Mục Đơn hàng hiển thị email để liên hệ thủ công. Chỉ bấm Đã nhận tiền sau khi đối soát. Người mua vào Tài khoản để nhận sản phẩm.
