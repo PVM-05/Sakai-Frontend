@@ -118,3 +118,15 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     throw reason;
   }
 }
+
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : UNREACHABLE;
+}
+
+export function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("vi-VN");
+}
+
+export function money(price:number){
+   return price?price.toLocaleString("vi-VN")+" đ‚«":"Miễn phí";
+  }
