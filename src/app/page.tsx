@@ -1,5 +1,6 @@
 import { Review } from "@/components/review";
-import { ArrowDown, CircleHelp, CirclePlay } from "lucide-react";
+import { ArrowDown, CirclePlay } from "lucide-react";
+import { Faq } from "@/components/faq";
 import { ProductList } from "@/components/product-list";
 export default function Home() {
   return (
@@ -13,7 +14,6 @@ export default function Home() {
           ))}
         </div>
         <div className="wrap">
-          <p className="eyebrow">Sakai Store</p>
           <h1>
             Skill &amp; Tool cho
             <br />
@@ -59,7 +59,7 @@ export default function Home() {
             ].map(([title, text], i) => (
               <article key={title}>
                 <h3 className="mb-3 font-semibold">
-                  <span className="mr-3 text-accent">0{i + 1}</span>
+                  <span className="step">{i + 1}</span>
                   {title}
                 </h3>
                 <p>{text}</p>
@@ -67,31 +67,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section id="faq" className="info">
-          <h2>Hỏi đáp</h2>
-          {[
-            [
-              "Skill khác gì với tool?",
-              "Skill là bộ hướng dẫn cho trợ lý AI thực hiện một quy trình. Tool là phần mềm bạn sử dụng trực tiếp.",
-            ],
-            [
-              "Đặt mua có tự động trừ tiền không?",
-              "Không. Nút đặt mua chỉ gửi yêu cầu cho Sakai. Bạn thanh toán riêng sau khi nhận hướng dẫn qua email.",
-            ],
-            [
-              "Mình cần hỗ trợ về đơn hàng thì làm gì?",
-              "Vào Tài khoản, gửi góp ý kèm mã đơn và vấn đề bạn gặp phải để Sakai kiểm tra.",
-            ],
-          ].map(([q, a]) => (
-            <details key={q}>
-              <summary>
-                <CircleHelp size={18} />
-                {q}
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </section>
+        <Faq />
       </div>
     </>
   );

@@ -36,7 +36,7 @@ function FeedbackBox() {
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-semibold">Góp ý và báo lỗi</h2>
-      <form onSubmit={submit} className="mt-5">
+      <form onSubmit={submit} className="panel mt-5">
         <label className="block">
           Nội dung
           <textarea className="field" name="message" rows={4} maxLength={5000} required />
@@ -105,7 +105,7 @@ function ChangePasswordBox() {
       <p className="mt-2 text-muted">
         Đổi xong, các thiết bị khác sẽ phải đăng nhập lại.
       </p>
-      <form onSubmit={submit} className="mt-5 max-w-md space-y-5">
+      <form onSubmit={submit} className="panel mt-5 space-y-5">
         <label className="block">
           Mật khẩu hiện tại
           <input

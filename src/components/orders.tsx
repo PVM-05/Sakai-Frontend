@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Art } from "./art";
 import { useAuth } from "./auth";
 import {
   api,
@@ -63,51 +64,64 @@ export function Orders({ admin = false }: { admin?: boolean }) {
           {error || notice}
         </p>
       )}
-      {!error && !data && "Đang tải…"}
-      {data?.length === 0 && "Chưa có đơn hàng."}
-      {data?.map((o) => (
-        <article className="panel space-y-3" key={o.id}>
-          <div className="flex flex-wrap justify-between gap-3">
-            <strong>
-              #{o.id} · {o.product.name}
-            </strong>
-            <span>{money(o.price)}</span>
-          </div>
-          <p>
-            {formatDate(o.created_at)} · {statuses[o.status]}
-          </p>
-          {admin ? (
-            <>
-              <a href={"mailto:" + o.email} className="break-all underline">
-                {o.email}
-              </a>
-              {o.status === "pending" && (
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    disabled={busy}
-                    className="button button-primary"
-                    onClick={() => decide(o.id, "paid")}
-                  >
-                    Đã nhận tiền
-                  </button>
-                  <button
-                    disabled={busy}
-                    className="button"
-                    onClick={() => decide(o.id, "cancelled")}
-                  >
-                    Hủy đơn
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <Link
-              className="text-accent underline"
-              href={"/san-pham/" + o.product.slug}
-            >
-              {o.status === "paid" ? "Nhận sản phẩm" : "Xem sản phẩm"}
+      {!error && !data && <p className="text-muted">Đang tải đơn hàng</p>}
+      {data?.length === 0 && (
+        <div className="panel">
+          <p className="text-muted">Chưa có đơn hàng.</p>
+          {!admin && (
+            <Link className="button mt-4" href="/#san-pham">
+              Xem kho sản phẩm
             </Link>
           )}
+        </div>
+      )}
+      {data?.map((o) => (
+        <article className="panel order" key={o.id}>
+          <Art id={o.product.id} className="order-art" />
+          <div className="min-w-0">
+            <h3>{o.product.name}</h3>
+            <p className="text-sm text-muted">
+              Đơn #{o.id}, ngày {formatDate(o.created_at)}
+            </p>
+          </div>
+          <div className="order-state">
+            <strong>{money(o.price)}</strong>
+            <span className={"status " + o.status}>{statuses[o.status]}</span>
+          </div>
+          <div className="order-actions">
+            {admin ? (
+              <>
+                <a href={"mailto:" + o.email} className="break-all underline">
+                  {o.email}
+                </a>
+                {o.status === "pending" && (
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      disabled={busy}
+                      className="button button-primary"
+                      onClick={() => decide(o.id, "paid")}
+                    >
+                      Đã nhận tiền
+                    </button>
+                    <button
+                      disabled={busy}
+                      className="button"
+                      onClick={() => decide(o.id, "cancelled")}
+                    >
+                      Hủy đơn
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Link
+                className="text-accent underline"
+                href={"/san-pham/" + o.product.slug}
+              >
+                {o.status === "paid" ? "Nhận sản phẩm" : "Xem sản phẩm"}
+              </Link>
+            )}
+          </div>
         </article>
       ))}
     </section>
@@ -143,12 +157,12 @@ function Checkout({
   if (!data) return <p>Đang kiểm tra đơn hàng…</p>;
   if (order?.status === "paid")
     return (
-      <div className="space-y-3">
-        <strong>Đã thanh toán · Đơn #{order.id}</strong>
+      <div className="grid gap-3">
+        <strong>Đơn #{order.id} đã thanh toán</strong>
         {p.releases.length ? (
           p.releases.map((r) => (
             <a
-              className="button button-primary mr-2 block"
+              className="button button-primary"
               key={r.id}
               href={"/api/releases/" + r.id + "/download"}
             >
@@ -163,7 +177,7 @@ function Checkout({
   if (order)
     return (
       <p role="status">
-        Đơn #{order.id} · {money(order.price)} đang chờ xác nhận. Sakai sẽ liên
+        Đơn #{order.id}, {money(order.price)}, đang chờ xác nhận. Sakai sẽ liên
         hệ qua {email} để hướng dẫn thanh toán.{" "}
         <Link className="underline" href="/tai-khoan">
           Xem đơn hàng
@@ -184,10 +198,32 @@ function Checkout({
 }
 export function Purchase({ product: p }: { product: ProductDetail }) {
   const { user, error } = useAuth();
-  if (!p.price) return <p className="mt-5 font-semibold text-good">Miễn phí</p>;
+  if (!p.price) {
+    const latest = p.releases[0];
+    return (
+      <div id="mua" className="buy">
+        <p className="price text-good">{money(p.price)}</p>
+        {latest ? (
+          <>
+            <a
+              className="button button-primary"
+              href={`/api/releases/${latest.id}/download`}
+            >
+              Tải bản {latest.version}
+            </a>
+            <p className="text-sm text-muted">Không cần tạo tài khoản.</p>
+          </>
+        ) : (
+          <p className="text-muted">
+            Chưa có bản nào được phát hành. Khi có, nút tải sẽ nằm ở đây.
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
-    <div className="panel mt-6 max-w-2xl space-y-4 break-words">
-      <p className="text-2xl font-semibold text-accent">{money(p.price)}</p>
+    <div id="mua" className="buy">
+      <p className="price text-accent">{money(p.price)}</p>
       {user ? (
         <Checkout key={user.id} product={p} email={user.email} />
       ) : (
