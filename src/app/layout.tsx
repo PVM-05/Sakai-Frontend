@@ -5,7 +5,10 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/gelasio/700.css";
+import "@fontsource/gelasio/700-italic.css";
 import { AuthProvider } from "@/components/auth";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import "./globals.css";
 
@@ -21,8 +24,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <Header />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-line px-5 py-6 text-center text-sm text-muted">
-            Sakai
+          <footer className="border-t border-line">
+            <div className="wrap foot">
+              <p>Sakai, skill AI và công cụ cho người sáng tạo.</p>
+              <nav aria-label="Chân trang">
+                <Link href="/#san-pham">Cửa hàng</Link>
+                <Link href="/#huong-dan">Hướng dẫn mua</Link>
+                <Link href="/#faq">Hỏi đáp</Link>
+              </nav>
+            </div>
           </footer>
         </AuthProvider>
       </body>

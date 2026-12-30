@@ -127,6 +127,9 @@ export function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("vi-VN");
 }
 
-export function money(price:number){
-   return price?price.toLocaleString("vi-VN")+" đ‚«":"Miễn phí";
-  }
+// EN: The currency symbol comes from the browser, so it cannot be damaged by file encoding.
+// VI: Ký hiệu tiền do trình duyệt tạo, nên không bị hỏng khi tệp lưu sai bảng mã.
+export function money(price: number): string {
+  if (!price) return "Miễn phí";
+  return price.toLocaleString("vi-VN", { style: "currency", currency: "VND" });
+}

@@ -2,25 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Pause, Play, X } from "lucide-react";
 import Link from "next/link";
+import { clips } from "@/lib/showcase";
 import "./review.css";
 
-const clips = [
-  {
-    id: "ocr",
-    name: "Đọc chữ từ video",
-    note: "Khoanh vùng dòng chữ và nhận diện từng ký tự.",
-  },
-  {
-    id: "sub",
-    name: "Dịch phụ đề",
-    note: "Đổi lời thoại tiếng Trung sang tiếng Việt và nhấn từng từ.",
-  },
-  {
-    id: "audio",
-    name: "Tách âm thanh",
-    note: "Tách giọng nói và nhạc nền thành hai đường âm thanh.",
-  },
-];
 export function Review() {
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -81,20 +65,18 @@ export function Review() {
   return (
     <section id="video" className="review">
       <div className="review-copy">
-        <p className="eyebrow">Sakai Studio</p>
         <h2>
           Việt hóa video
           <br />
           <em>qua từng bước</em>
         </h2>
         <p>
-          Chọn một đoạn để xem cách xử lý chữ, phụ đề và âm thanh. Mỗi video mô
-          phỏng dài 8 giây, không có tiếng.
+          Chọn một đoạn để xem Sakai Studio xử lý chữ, phụ đề và âm thanh. Mỗi
+          video mô phỏng dài 8 giây, không có tiếng.
         </p>
         <div className="review-list">
-          {clips.map((clip, i) => (
+          {clips.map((clip) => (
             <button key={clip.id} onClick={() => open(clip)}>
-              <span>0{i + 1}</span>
               {clip.name}
               <Play size={16} />
             </button>
