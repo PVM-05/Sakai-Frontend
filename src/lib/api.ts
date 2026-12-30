@@ -62,7 +62,25 @@ const UNREACHABLE = "Không kết nối được máy chủ. Hãy thử lại sa
 // message ready to display.
 // VI: Gửi một yêu cầu và trả về dữ liệu đã đọc. Mọi lỗi đều thành ApiError với thông báo hiển
 // thị được ngay.
-export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+let refreshing: Promise<boolean> | null = null;
+
+function refreshSession(): Promise<boolean> {
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const response = await fetch("/api/auth/refresh", { method: "POST" });
+        return response.ok;
+      } catch {
+        return false;
+      } finally {
+        refreshing = null;
+      }
+    })();
+  }
+  return refreshing;
+}
+
+async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -73,8 +91,6 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   } catch {
     throw new ApiError(UNREACHABLE, 0);
   }
-  // EN: 204 means success without content, for example after logging out.
-  // VI: 204 nghĩa là thành công nhưng không có nội dung, ví dụ khi đăng xuất.
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -84,14 +100,21 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return data as T;
 }
 
-export function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : UNREACHABLE;
-}
-
-export function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString("vi-VN");
-}
-
-export function money(price:number){
- return price?price.toLocaleString("vi-VN")+" ₫":"Miễn phí";
+// EN: Sends one request. On 401 it refreshes the session once and retries, except for
+// the auth endpoints themselves: a wrong password must stay an error, not a refresh.
+// VI: Gửi một yêu cầu. Gặp 401 thì làm mới phiên một lần rồi thử lại, trừ chính các
+// endpoint auth: sai mật khẩu phải là lỗi, không phải cớ để làm mới phiên.
+export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  try {
+    return await request<T>(path, method, body);
+  } catch (reason) {
+    const canRefresh =
+      reason instanceof ApiError &&
+      reason.status === 401 &&
+      !["/auth/login", "/auth/register", "/auth/refresh"].includes(path);
+    if (canRefresh && (await refreshSession())) {
+      return request<T>(path, method, body);
+    }
+    throw reason;
+  }
 }
