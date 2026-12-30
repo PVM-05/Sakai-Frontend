@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Search,
@@ -23,6 +23,12 @@ export function ProductList() {
   const { data, error, reload } = useLoad<Product[]>("/products");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
+  // The catalogue changes height after the first request, shifting the video anchor.
+  useEffect(() => {
+    if (data && location.hash === "#video") {
+      document.getElementById("video")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [data]);
   const products = data?.filter(
     (p) =>
       (filter === "all" || filter === p.category) &&
@@ -78,7 +84,7 @@ export function ProductList() {
           </button>
         </p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={filter} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
             <Link className="card" href={"/san-pham/" + p.slug} key={p.id}>
               <div

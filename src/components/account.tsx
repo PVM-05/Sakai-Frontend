@@ -66,6 +66,95 @@ function FeedbackBox() {
   );
 }
 
+// EN: Changes the password. The confirmation field is checked here and never sent.
+// VI: Đổi mật khẩu. Ô nhập lại chỉ kiểm tra ở đây, không gửi lên máy chủ.
+function ChangePasswordBox() {
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (data.get("new_password") !== data.get("confirm_password")) {
+      setError("Mật khẩu mới nhập lại không khớp");
+      setDone(false);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setDone(false);
+    try {
+      await api("/auth/change-password", "POST", {
+        current_password: data.get("current_password"),
+        new_password: data.get("new_password"),
+      });
+      form.reset();
+      setDone(true);
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mt-12">
+      <h2 className="text-2xl font-semibold">Đổi mật khẩu</h2>
+      <p className="mt-2 text-muted">
+        Đổi xong, các thiết bị khác sẽ phải đăng nhập lại.
+      </p>
+      <form onSubmit={submit} className="mt-5 max-w-md space-y-5">
+        <label className="block">
+          Mật khẩu hiện tại
+          <input
+            className="field"
+            name="current_password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        <label className="block">
+          Mật khẩu mới
+          <input
+            className="field"
+            name="new_password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            required
+          />
+          <span className="mt-1.5 block text-sm text-muted">Ít nhất 8 ký tự</span>
+        </label>
+        <label className="block">
+          Nhập lại mật khẩu mới
+          <input
+            className="field"
+            name="confirm_password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            required
+          />
+        </label>
+        {error && (
+          <p role="alert" className="text-bad">
+            {error}
+          </p>
+        )}
+        {done && <p className="text-good">Đã đổi mật khẩu.</p>}
+        <button className="button button-primary" disabled={busy}>
+          Đổi mật khẩu
+        </button>
+      </form>
+    </section>
+  );
+}
+
 export function Account() {
   const { setUser } = useAuth();
   const router = useRouter();
@@ -102,6 +191,7 @@ export function Account() {
             </p>
           )}
           <Orders key={"orders"+user.id} />
+          <ChangePasswordBox />
           <FeedbackBox key={user.id} />
         </div>
       )}
