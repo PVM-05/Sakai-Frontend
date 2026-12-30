@@ -1,0 +1,285 @@
+.review {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  align-items: center;
+  gap: 4%;
+  border-top: 1px solid var(--color-line);
+  padding: 68px 0;
+}
+.review-copy h2 {
+  font:
+    bold clamp(40px, 4vw, 64px)/1.08 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.04em;
+  margin: 18px 0;
+}
+.review-copy em,
+.review-list span {
+  color: var(--color-accent);
+}
+.review-copy h2 + p {
+  line-height: 1.75;
+  max-width: 400px;
+  color: var(--color-muted);
+}
+.review button {
+  cursor: pointer;
+}
+.review-list {
+  margin: 24px 0;
+  max-width: 390px;
+}
+.review-list button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 500;
+  border-top: 1px solid var(--color-line);
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+}
+.review-list svg {
+  margin-left: auto;
+}
+.review-list button:hover,
+.motion-toggle:hover {
+  color: var(--color-accent);
+}
+.showcase {
+  min-width: 0;
+}
+.reels {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.23;
+  container-type: inline-size;
+}
+.reels:before {
+  content: "";
+  position: absolute;
+  inset: 0 9%;
+  border: 1px dashed #bd40244a;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e6ae76a6, transparent 69%);
+}
+.reel {
+  position: absolute;
+  background: #151315;
+  width: 33%;
+  aspect-ratio: 9/16;
+  border: clamp(4px, 1cqw, 8px) solid #151315;
+  border-radius: 5cqw;
+  overflow: hidden;
+  box-shadow: 0 3cqw 4cqw #33190038;
+  top: 12%;
+  left: 5%;
+  rotate: -9deg;
+  translate: calc(-0.6 * var(--dx, 0px)) calc(-0.6 * var(--dy, 0px));
+}
+.reel.audio {
+  rotate: 9deg;
+  left: auto;
+  right: 5%;
+  top: 17%;
+}
+.reel.sub {
+  width: 42%;
+  left: 29%;
+  top: 4%;
+  rotate: 0deg;
+  z-index: 2;
+  border-radius: 6cqw;
+  translate: var(--dx, 0px) var(--dy, 0px);
+}
+.reel video {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.reel span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  translate: -50% -50%;
+  border: 1px solid #fff9;
+  background: #16141c88;
+  color: white;
+  border-radius: 50%;
+  width: clamp(32px, 7cqw, 52px);
+  aspect-ratio: 1;
+  backdrop-filter: blur(5px);
+}
+.reel.ocr span {
+  left: 37%;
+  top: 32%;
+}
+.reel.audio span {
+  left: 63%;
+}
+.reel:hover,
+.reel:focus-visible {
+  z-index: 3;
+  box-shadow: 0 3cqw 5cqw #20130752;
+}
+.chip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  background: #fffaf1f5;
+  border: 1px solid #39221a1a;
+  border-radius: 40px;
+  box-shadow: 0 6px 24px #46200e1f;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: clamp(10px, 2.2cqw, 15px);
+  padding: 1.5cqw 2.4cqw;
+  font-weight: 500;
+}
+.chip:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #c44329;
+  border-radius: 50%;
+}
+.first {
+  top: 5%;
+  left: 0;
+}
+.second {
+  bottom: 6%;
+  left: 9%;
+}
+.third {
+  bottom: 14%;
+  right: 0;
+}
+.motion-toggle {
+  display: flex;
+  min-height: 44px;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  margin: 12px auto 0;
+}
+.review dialog {
+  margin: auto;
+  width: min(92vw, 420px, calc((100dvh - 148px) * 0.5625));
+  background: #14191f;
+  color: #fff;
+  border-radius: 18px;
+  overflow: auto;
+  max-height: 96dvh;
+}
+.review dialog::backdrop {
+  background: #101720cf;
+  backdrop-filter: blur(8px);
+}
+.review dialog button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.review dialog video {
+  width: 100%;
+  aspect-ratio: 9/16;
+}
+.review dialog p {
+  padding: 12px 16px;
+  font-size: 13px;
+}
+body:has(.review dialog[open]) {
+  overflow: hidden;
+}
+@keyframes sway {
+  50% {
+    transform: translateY(-1.4cqw);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel {
+    transition:
+      translate 0.65s ease-out,
+      scale 0.28s,
+      rotate 0.28s;
+  }
+  .reels[data-running="true"] .reel {
+    animation: sway 5s ease-in-out infinite;
+  }
+  .reels[data-running="true"] .audio {
+    animation-delay: -2s;
+  }
+  .reels[data-running="true"] .sub {
+    animation-delay: -3.6s;
+  }
+  .reel:is(:hover, :focus-visible) {
+    scale: 1.045;
+    rotate: 0deg;
+  }
+  .review dialog[open] {
+    animation: arrive 0.24s ease-out;
+  }
+}
+@media (max-width: 820px) {
+  .review {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+    padding: 40px 0;
+  }
+  .showcase {
+    width: min(100%, 570px);
+    margin: auto;
+  }
+  .review-copy {
+    display: contents;
+  }
+  .review-copy h2,
+  .review-copy p,
+  .review-copy .review-list {
+    margin: 0;
+    max-width: none;
+  }
+  .review-copy h2 {
+    margin-top: -10px;
+  }
+  .showcase {
+    order: 1;
+  }
+  .review-list {
+    order: 2;
+  }
+  .review-copy .button {
+    order: 3;
+  }
+}
+@media (max-width: 440px) {
+  .hero .wrap > div {
+    gap: 12px;
+  }
+  .hero .wrap > div .button {
+    padding-inline: 13px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .hero .wrap > div a {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  .review dialog {
+    width: 80vw;
+  }
+  .review dialog video {
+    max-height: 68dvh;
+    object-fit: contain;
+  }
+}

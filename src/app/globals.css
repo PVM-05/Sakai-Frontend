@@ -120,7 +120,8 @@ summary:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/_next/image?url=%2Fronin.png&w=1920&q=75") right center/auto 100% no-repeat;
+  background: url("/_next/image?url=%2Fronin.png&w=1920&q=75") right center/auto
+    100% no-repeat;
   mask-image: linear-gradient(to right, transparent 40%, black 65%);
   z-index: -1;
 }
@@ -382,5 +383,160 @@ details[open] summary:after {
   }
   .filters button {
     padding: 0 9px;
+  }
+}
+
+.maples {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes ink {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, -22px) rotate(-30deg);
+  }
+  15%,
+  72% {
+    opacity: 0.86;
+  }
+  36% {
+    transform: translate(-6vw, 54px) rotate(84deg) scaleY(0.56);
+  }
+  65% {
+    transform: translate(-4vw, 105px) rotate(156deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-11vw, 188px) rotate(245deg) scaleY(0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .maples {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 48%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+    color: #c9441b;
+  }
+  .maples svg {
+    position: absolute;
+    width: 18px;
+    top: 7%;
+    left: 93%;
+    opacity: 0;
+    animation: drift 4.2s 0.15s ease-in-out;
+  }
+  .maples svg:nth-child(2) {
+    left: 45%;
+    top: 16%;
+    width: 12px;
+    animation-delay: 0.6s;
+  }
+  .maples svg:nth-child(3) {
+    left: 77%;
+    top: 46%;
+    width: 22px;
+    animation-duration: 3.6s;
+  }
+  .maples svg:nth-child(4) {
+    left: 31%;
+    top: 38%;
+    width: 15px;
+    animation-delay: 0.35s;
+  }
+  .hero:before {
+    animation: ink 0.8s ease-out;
+  }
+  .hero .wrap > *,
+  .card,
+  .page,
+  details[open] p {
+    animation: arrive 0.44s cubic-bezier(0.18, 0.72, 0.25, 1) backwards;
+  }
+  .hero h1,
+  .card:nth-child(2) {
+    animation-delay: 75ms;
+  }
+  .hero .intro,
+  .card:nth-child(3) {
+    animation-delay: 150ms;
+  }
+  .hero .button {
+    animation-delay: 220ms;
+  }
+  .card {
+    transition:
+      transform 0.25s,
+      box-shadow 0.25s,
+      border-color 0.25s;
+  }
+  .filters button,
+  .button,
+  .darkbtn,
+  .caption svg,
+  .hero .button svg,
+  .brand img {
+    transition:
+      transform 0.22s,
+      background-color 0.22s,
+      color 0.22s,
+      border-color 0.22s;
+  }
+  .filters button:active,
+  .button:active,
+  .darkbtn:active {
+    transform: scale(0.96);
+  }
+  .search {
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .search:focus-within {
+    box-shadow: 0 0 0 4px #19253112;
+  }
+  @media (hover: hover) {
+    .card:is(:hover, :focus-visible) {
+      transform: translateY(-5px);
+    }
+    .card:hover .caption svg {
+      transform: translate(3px, -3px);
+    }
+    .hero .button:hover svg {
+      transform: translateY(3px);
+    }
+    .brand:hover img {
+      transform: rotate(-12deg);
+    }
+  }
+  @media (max-width: 700px) {
+    .maples {
+      inset: auto 0 0;
+      height: 52vw;
+    }
+    .maples svg:nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .button {
+    transition: none;
   }
 }

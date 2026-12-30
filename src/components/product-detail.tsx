@@ -3,6 +3,7 @@
 "use client";
 import { Purchase } from "./orders";
 
+import Link from "next/link";
 import Image from "next/image";
 import { use } from "react";
 import {
@@ -79,6 +80,11 @@ export function ProductDetail({
         {data.name}
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">{data.summary}</p>
+      {data.slug === "sakai-studio" && (
+        <Link className="button mt-4" href="/#video">
+          Xem video minh họa
+        </Link>
+      )}
       <Purchase key={data.id} product={data} />
       {data.image_path && (
         <Image
