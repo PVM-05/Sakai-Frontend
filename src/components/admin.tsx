@@ -1,6 +1,5 @@
-// EN: Administration page with four sections: products, versions, users and feedback.
-// VI: Trang quản trị gồm bốn mục: sản phẩm, phiên bản, người dùng và góp ý.
 "use client";
+import { Orders } from "./orders";
 
 import { useState } from "react";
 import {
@@ -8,6 +7,7 @@ import {
   errorText,
   formatDate,
   type AdminFeedback,
+  money,
   type AdminProduct,
   type AdminRelease,
   type User,
@@ -63,6 +63,8 @@ function Products() {
     const body = {
       name: values.get("name"),
       slug: values.get("slug"),
+      category: values.get("category"),
+      price: Number(values.get("price")),
       summary: values.get("summary"),
       description: values.get("description"),
       image_path: values.get("image_path") || null,
@@ -99,6 +101,13 @@ function Products() {
             maxLength={100}
             required
           />
+        </label>
+        <label className="block">
+          Danh mục
+          <select className="field" name="category" defaultValue={editing?.category??"tool"}><option value="tool">Tool</option><option value="skill">Skill AI</option></select>
+        </label>
+        <label className="block">Giá (đồng, nhập 0 nếu miễn phí)
+          <input type="number" required min="0" max="2000000000" className="field" name="price" defaultValue={editing?.price}/>
         </label>
         <label className="block">
           Mô tả ngắn
@@ -159,7 +168,7 @@ function Products() {
               <div className="min-w-0">
                 <p className="font-medium break-words">{product.name}</p>
                 <p className="mt-1 text-sm break-all text-muted">
-                  /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
+                  {money(product.price)} · {product.category} · /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
                 </p>
               </div>
               <button className="button" onClick={() => setEditing(product)}>
@@ -366,7 +375,7 @@ function FeedbackList() {
   );
 }
 
-const sections = { products: "Sản phẩm", releases: "Phiên bản", users: "Người dùng", feedback: "Góp ý" };
+const sections = { orders: "Đơn hàng", products: "Sản phẩm", releases: "Phiên bản", users: "Người dùng", feedback: "Góp ý" };
 type Section = keyof typeof sections;
 
 export function Admin() {
@@ -390,6 +399,7 @@ export function Admin() {
               </button>
             ))}
           </div>
+          {section === "orders" && <Orders admin />}
           {section === "products" && <Products />}
           {section === "releases" && <Releases />}
           {section === "users" && <Users currentId={user.id} />}

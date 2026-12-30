@@ -1,6 +1,7 @@
 // EN: Account page: user details, logout and feedback.
 // VI: Trang tài khoản: thông tin người dùng, đăng xuất và góp ý.
 "use client";
+import { Orders } from "./orders";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -100,6 +101,7 @@ export function Account() {
               {error}
             </p>
           )}
+          <Orders key={"orders"+user.id} />
           <FeedbackBox key={user.id} />
         </div>
       )}
