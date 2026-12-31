@@ -45,7 +45,11 @@ function Releases({ releases }: { releases: Release[] }) {
                 </p>
               )}
             </div>
-            <Download label={`Tải bản ${release.version}`} primary={false} />
+            <Download
+              release={release}
+              label={`Tải bản ${release.version}`}
+              primary={false}
+            />
           </li>
         ))}
       </ul>

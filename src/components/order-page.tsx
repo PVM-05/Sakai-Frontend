@@ -225,14 +225,27 @@ function OrderView({ id, email }: { id: string; email: string }) {
         {order.status === "paid" && (
           <>
             <h2>Nhận sản phẩm</h2>
-            <p>Sakai đã nhận tiền. Bạn có thể quay lại trang này để tải bất cứ lúc nào.</p>
-            <div>
-              <Download label={`Tải ${order.product.name}`} />
-            </div>
-            <p className="text-muted">
-              Nút này mở trang phát hành trên GitHub. Nếu chưa thấy tệp của {order.product.name},
-              hãy hỏi Sakai ở bên dưới.
-            </p>
+            {order.product.latest ? (
+              <>
+                <p>Sakai đã nhận tiền. Bạn có thể quay lại trang này để tải bất cứ lúc nào.</p>
+                <div>
+                  <Download
+                    release={order.product.latest}
+                    paid
+                    label={`Tải ${order.product.name}`}
+                  />
+                </div>
+                <p className="text-muted">
+                  Phiên bản {order.product.latest.version}, ngày{" "}
+                  {formatDate(order.product.latest.created_at)}
+                </p>
+              </>
+            ) : (
+              <p>
+                Sakai đã nhận tiền và sẽ gửi tệp qua {email}. Nếu chưa nhận được, hãy hỏi Sakai ở
+                bên dưới.
+              </p>
+            )}
           </>
         )}
         {order.status === "cancelled" && (

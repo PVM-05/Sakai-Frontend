@@ -21,6 +21,7 @@ export type Product = {
   name: string;
   summary: string;
   image_path: string | null;
+  latest: Release | null;
 };
 
 export type ProductDetail = Product & { description: string; releases: Release[] };

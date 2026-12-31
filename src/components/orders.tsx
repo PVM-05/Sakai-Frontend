@@ -159,7 +159,9 @@ export function Orders({ admin = false }: { admin?: boolean }) {
               </>
             ) : (
               <div className="flex flex-wrap gap-3">
-                {o.status === "paid" && <Download />}
+                {o.status === "paid" && o.product.latest && (
+                  <Download release={o.product.latest} paid />
+                )}
                 <Link
                   className={"button" + (o.status === "pending" ? " button-primary" : "")}
                   href={"/don-hang/" + o.id}
@@ -212,7 +214,7 @@ function Checkout({ product: p }: { product: ProductDetail }) {
     return (
       <div className="grid gap-3">
         <strong>Đơn #{order.id} đã thanh toán</strong>
-        <Download />
+        {p.latest && <Download release={p.latest} paid />}
         <Link className="underline" href={"/don-hang/" + order.id}>
           Xem đơn hàng
         </Link>
@@ -247,9 +249,11 @@ export function Purchase({ product: p }: { product: ProductDetail }) {
     return (
       <div id="mua" className="buy">
         <p className="price text-good">{money(p.price)}</p>
-        <Download />
+        <Download release={p.latest} />
         <p className="text-sm text-muted">
-          Mở trang phát hành trên GitHub. Không cần tạo tài khoản.
+          {p.latest
+            ? `Phiên bản ${p.latest.version}, ngày ${formatDate(p.latest.created_at)}. Không cần tạo tài khoản.`
+            : "Bộ cài đang được chuẩn bị. Hãy quay lại trang này sau."}
         </p>
       </div>
     );
