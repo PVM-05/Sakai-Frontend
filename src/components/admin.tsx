@@ -374,34 +374,91 @@ function Users({ currentId }: { currentId: number }) {
   );
 }
 
-// EN: All feedback, with a button to mark each item as handled.
-// VI: Toàn bộ góp ý, kèm nút đánh dấu đã xử lý.
-function FeedbackList() {
-  const { data, error: loadError, reload } = useLoad<AdminFeedback[]>("/admin/feedback");
+// EN: One message with its reply. Sending a reply also marks the message as handled.
+// VI: Một góp ý kèm câu trả lời. Gửi trả lời cũng đánh dấu góp ý là đã xử lý.
+function FeedbackItem({ item, reload }: { item: AdminFeedback; reload: () => Promise<void> }) {
   const { error, busy, change } = useChange(reload);
+  const [writing, setWriting] = useState(false);
+  const url = `/admin/feedback/${item.id}`;
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const reply = new FormData(event.currentTarget).get("reply");
+    if (await change(url, "PATCH", { reply })) setWriting(false);
+  }
+
+  return (
+    <li className={row}>
+      <div className="min-w-0 flex-1 basis-72">
+        <p className="break-words whitespace-pre-line">{item.message}</p>
+        <p className="mt-1 text-sm break-all text-muted">
+          {item.user.email}, {formatDate(item.created_at)},{" "}
+          {item.is_resolved ? "đã xử lý" : "đang chờ"}
+        </p>
+        {item.reply && !writing && (
+          <div className="mt-3 rounded-md bg-panel px-4 py-3">
+            <p className="text-sm font-semibold">
+              Đã trả lời{item.replied_at && ` ngày ${formatDate(item.replied_at)}`}
+            </p>
+            <p className="mt-1 break-words whitespace-pre-line">{item.reply}</p>
+          </div>
+        )}
+        {writing && (
+          <form onSubmit={submit} className="mt-3">
+            <label className="block">
+              Trả lời {item.user.name}
+              <textarea
+                className="field"
+                name="reply"
+                rows={4}
+                maxLength={5000}
+                defaultValue={item.reply ?? ""}
+                autoFocus
+                required
+              />
+            </label>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button className="button button-primary" disabled={busy}>
+                {busy ? "Đang gửi…" : "Gửi trả lời"}
+              </button>
+              <button type="button" className="button" onClick={() => setWriting(false)}>
+                Bỏ
+              </button>
+            </div>
+          </form>
+        )}
+        <ErrorLine text={error} />
+      </div>
+      {!writing && (
+        <div className="flex flex-wrap gap-3">
+          <button className="button" onClick={() => setWriting(true)}>
+            {item.reply ? "Sửa trả lời" : "Trả lời"}
+          </button>
+          <button
+            className="button"
+            disabled={busy}
+            onClick={() => change(url, "PATCH", { is_resolved: !item.is_resolved })}
+          >
+            {item.is_resolved ? "Mở lại" : "Đánh dấu đã xử lý"}
+          </button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+// EN: All feedback, waiting messages first.
+// VI: Toàn bộ góp ý, góp ý đang chờ đứng trước.
+function FeedbackList() {
+  const { data, error, reload } = useLoad<AdminFeedback[]>("/admin/feedback");
+  const items = data?.toSorted((a, b) => Number(a.is_resolved) - Number(b.is_resolved));
   return (
     <>
-      <ErrorLine text={error || loadError} />
-      {data?.length === 0 && <p className="text-muted">Chưa có góp ý nào.</p>}
+      <ErrorLine text={error} />
+      {items?.length === 0 && <p className="text-muted">Chưa có góp ý nào.</p>}
       <ul>
-        {data?.map((item) => (
-          <li key={item.id} className={row}>
-            <div className="min-w-0 flex-1 basis-72">
-              <p className="break-words whitespace-pre-line">{item.message}</p>
-              <p className="mt-1 text-sm break-all text-muted">
-                {item.user.email}, {formatDate(item.created_at)}
-              </p>
-            </div>
-            <button
-              className="button"
-              disabled={busy}
-              onClick={() =>
-                change(`/admin/feedback/${item.id}`, "PATCH", { is_resolved: !item.is_resolved })
-              }
-            >
-              {item.is_resolved ? "Mở lại" : "Đánh dấu đã xử lý"}
-            </button>
-          </li>
+        {items?.map((item) => (
+          <FeedbackItem key={item.id} item={item} reload={reload} />
         ))}
       </ul>
     </>
