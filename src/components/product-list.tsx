@@ -13,7 +13,7 @@ import {
 import { type Product, money } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { Art } from "./art";
-import { CardSkeletons } from "./skeleton";
+import { Featured, FeaturedSkeleton } from "./featured";
 
 const filters = [
   ["all", "Tất cả", LayoutGrid],
@@ -25,6 +25,50 @@ const matches = (p: Product, filter: string) =>
   filter === "all" || (filter === "free" ? !p.price : p.category === filter);
 const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+
+function Card({ product: p }: { product: Product }) {
+  return (
+    <Link className="card" href={"/san-pham/" + p.slug}>
+      <Art id={p.id} className="cover">
+        {p.image_path && p.image_path !== "/xoa-phu-de.webp" && (
+          <Image
+            src={p.image_path}
+            fill
+            alt=""
+            sizes="400px"
+            className="object-cover"
+          />
+        )}
+        <span>
+          {p.category === "skill" ? (
+            <>
+              <Sparkles size={14} /> Skill AI
+            </>
+          ) : (
+            <>
+              <Wrench size={14} /> Tool
+            </>
+          )}
+        </span>
+      </Art>
+      <div className="caption">
+        <h3>{p.name}</h3>
+        <p>{p.summary}</p>
+        <div className="flex items-center justify-between border-t border-line pt-4 font-semibold">
+          <span className={p.price ? "text-accent" : "text-good"}>
+            {money(p.price)}
+          </span>
+          <ArrowUpRight size={21} />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+// EN: Search and filters only help once there are enough products to look through.
+// VI: Tìm kiếm và bộ lọc chỉ có ích khi có đủ nhiều sản phẩm để tìm.
+const FEW_PRODUCTS = 3;
+
 export function ProductList() {
   const { data, error, reload } = useLoad<Product[]>("/products");
   const [filter, setFilter] = useState("all");
@@ -43,6 +87,38 @@ export function ProductList() {
       matches(p, filter) &&
       normalize(p.name + " " + p.summary).includes(normalize(query.trim())),
   );
+  if (!data || data.length <= FEW_PRODUCTS) {
+    return (
+      <section id="san-pham">
+        <div className="toolbar">
+          <h2>Kho sản phẩm</h2>
+        </div>
+        {data?.length === 0 ? (
+          <p>Cửa hàng chưa có sản phẩm nào.</p>
+        ) : data ? (
+          <>
+            <Featured product={data[0]} />
+            {data.length > 1 && (
+              <div className="mt-12 grid gap-6 sm:grid-cols-2">
+                {data.slice(1).map((p) => (
+                  <Card key={p.id} product={p} />
+                ))}
+              </div>
+            )}
+          </>
+        ) : error ? (
+          <p role="alert">
+            {error}{" "}
+            <button className="button" onClick={reload}>
+              Thử lại
+            </button>
+          </p>
+        ) : (
+          <FeaturedSkeleton />
+        )}
+      </section>
+    );
+  }
   return (
     <section id="san-pham">
       <div className="toolbar">
@@ -56,11 +132,9 @@ export function ProductList() {
             >
               <Icon size={16} />
               {name}
-              {data && (
-                <span className="count">
-                  {data.filter((p) => matches(p, key)).length}
-                </span>
-              )}
+              <span className="count">
+                {data.filter((p) => matches(p, key)).length}
+              </span>
             </button>
           ))}
         </div>
@@ -78,16 +152,7 @@ export function ProductList() {
       <p role="status" className="sr-only">
         {products && `${products.length} sản phẩm`}
       </p>
-      {error ? (
-        <p role="alert">
-          {error}{" "}
-          <button className="button" onClick={reload}>
-            Thử lại
-          </button>
-        </p>
-      ) : !products ? (
-        <CardSkeletons />
-      ) : !products.length ? (
+      {!products?.length ? (
         <p>
           Không tìm thấy sản phẩm.{" "}
           <button
@@ -103,40 +168,7 @@ export function ProductList() {
       ) : (
         <div key={filter} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
-            <Link className="card" href={"/san-pham/" + p.slug} key={p.id}>
-              <Art id={p.id} className="cover">
-                {p.image_path && p.image_path !== "/xoa-phu-de.webp" && (
-                  <Image
-                    src={p.image_path}
-                    fill
-                    alt=""
-                    sizes="400px"
-                    className="object-cover"
-                  />
-                )}
-                <span>
-                  {p.category === "skill" ? (
-                    <>
-                      <Sparkles size={14} /> Skill AI
-                    </>
-                  ) : (
-                    <>
-                      <Wrench size={14} /> Tool
-                    </>
-                  )}
-                </span>
-              </Art>
-              <div className="caption">
-                <h3>{p.name}</h3>
-                <p>{p.summary}</p>
-                <div className="flex items-center justify-between border-t border-line pt-4 font-semibold">
-                  <span className={p.price ? "text-accent" : "text-good"}>
-                    {money(p.price)}
-                  </span>
-                  <ArrowUpRight size={21} />
-                </div>
-              </div>
-            </Link>
+            <Card key={p.id} product={p} />
           ))}
         </div>
       )}
