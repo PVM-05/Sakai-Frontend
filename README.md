@@ -32,4 +32,4 @@ Trình duyệt gọi `/api/...` trên cùng tên miền với website, Next.js c
 
 ## Cửa hàng
 
-Trong Quản trị, thêm sản phẩm thuộc nhóm Skill AI hoặc Tool và đặt giá theo đồng. Giá 0 cho phép khách tải miễn phí. Thêm phiên bản cùng liên kết HTTPS trong mục Phiên bản. Mục Đơn hàng hiển thị email để liên hệ thủ công. Chỉ bấm Đã nhận tiền sau khi đối soát. Người mua vào Tài khoản để nhận sản phẩm.
+Trong Quản trị, thêm sản phẩm thuộc nhóm Skill AI hoặc Tool và đặt giá theo đồng. Giá 0 cho phép khách tải miễn phí. Thêm phiên bản cùng liên kết HTTPS trong mục Phiên bản. Tạm thời mọi nút tải mở trang phát hành của Sakai Studio trên GitHub, đổi địa chỉ trong `src/components/download.tsx`. Khách đặt mua xong được đưa đến trang đơn hàng để xem số tiền và nội dung chuyển khoản, tài khoản nhận tiền lấy từ backend. Mục Đơn hàng tìm được theo mã đơn hoặc email. Chỉ bấm Đã nhận tiền sau khi đối soát. Người mua vào Tài khoản để nhận sản phẩm.

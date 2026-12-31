@@ -3,6 +3,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, ApiError, errorText, type User } from "@/lib/api";
 
@@ -53,6 +54,7 @@ export function RequireUser({
   children: (user: User) => React.ReactNode;
 }) {
   const { user, error } = useAuth();
+  const pathname = usePathname();
   if (user === undefined) {
     return <p className="page text-muted">{error || "Đang kiểm tra tài khoản"}</p>;
   }
@@ -60,7 +62,7 @@ export function RequireUser({
     return (
       <div className="page">
         <h1 className="text-3xl font-semibold">Bạn cần đăng nhập</h1>
-        <Link className="button button-primary mt-6" href="/dang-nhap">
+        <Link className="button button-primary mt-6" href={"/dang-nhap?tiep=" + pathname}>
           Đăng nhập
         </Link>
       </div>

@@ -13,6 +13,7 @@ import {
 import { type Product, money } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { Art } from "./art";
+import { CardSkeletons } from "./skeleton";
 
 const filters = [
   ["all", "Tất cả", LayoutGrid],
@@ -28,12 +29,15 @@ export function ProductList() {
   const { data, error, reload } = useLoad<Product[]>("/products");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  // The catalogue changes height after the first request, shifting the video anchor.
+  // EN: The catalogue changes height after the first request, moving every section below it.
+  // VI: Kho sản phẩm đổi chiều cao sau lần tải đầu, làm lệch mọi mục bên dưới.
+  const loaded = Boolean(data);
   useEffect(() => {
-    if (data && location.hash === "#video") {
-      document.getElementById("video")?.scrollIntoView({ behavior: "instant" });
+    const id = location.hash.slice(1);
+    if (loaded && ["video", "huong-dan", "faq"].includes(id)) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
     }
-  }, [data]);
+  }, [loaded]);
   const products = data?.filter(
     (p) =>
       matches(p, filter) &&
@@ -71,6 +75,9 @@ export function ProductList() {
           />
         </label>
       </div>
+      <p role="status" className="sr-only">
+        {products && `${products.length} sản phẩm`}
+      </p>
       {error ? (
         <p role="alert">
           {error}{" "}
@@ -79,7 +86,7 @@ export function ProductList() {
           </button>
         </p>
       ) : !products ? (
-        <p>Đang tải sản phẩm…</p>
+        <CardSkeletons />
       ) : !products.length ? (
         <p>
           Không tìm thấy sản phẩm.{" "}

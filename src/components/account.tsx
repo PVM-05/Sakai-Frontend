@@ -8,6 +8,7 @@ import { useState } from "react";
 import { api, errorText, formatDate, type Feedback } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { RequireUser, useAuth } from "./auth";
+import { PasswordField } from "./password-field";
 
 // EN: Sends feedback and lists what this user has sent, with its status.
 // VI: Gửi góp ý và liệt kê những góp ý người dùng đã gửi kèm trạng thái.
@@ -15,15 +16,18 @@ function FeedbackBox() {
   const { data, error: loadError, reload } = useLoad<Feedback[]>("/feedback");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     setBusy(true);
     setError("");
+    setDone(false);
     try {
       await api("/feedback", "POST", Object.fromEntries(new FormData(form)));
       form.reset();
+      setDone(true);
       await reload();
     } catch (reason) {
       setError(errorText(reason));
@@ -46,8 +50,13 @@ function FeedbackBox() {
             {shownError}
           </p>
         )}
+        {done && (
+          <p role="status" className="mt-3 text-good">
+            Đã gửi góp ý. Bạn xem được trạng thái xử lý ở danh sách bên dưới.
+          </p>
+        )}
         <button className="button button-primary mt-4" disabled={busy}>
-          Gửi góp ý
+          {busy ? "Đang gửi…" : "Gửi góp ý"}
         </button>
       </form>
       {data && data.length > 0 && (
@@ -106,47 +115,32 @@ function ChangePasswordBox() {
         Đổi xong, các thiết bị khác sẽ phải đăng nhập lại.
       </p>
       <form onSubmit={submit} className="panel mt-5 space-y-5">
-        <label className="block">
-          Mật khẩu hiện tại
-          <input
-            className="field"
-            name="current_password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </label>
-        <label className="block">
-          Mật khẩu mới
-          <input
-            className="field"
-            name="new_password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-          />
-          <span className="mt-1.5 block text-sm text-muted">Ít nhất 8 ký tự</span>
-        </label>
-        <label className="block">
-          Nhập lại mật khẩu mới
-          <input
-            className="field"
-            name="confirm_password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-          />
-        </label>
+        <PasswordField
+          label="Mật khẩu hiện tại"
+          name="current_password"
+          autoComplete="current-password"
+        />
+        <PasswordField
+          label="Mật khẩu mới"
+          name="new_password"
+          autoComplete="new-password"
+          minLength={8}
+          maxLength={128}
+          hint="Ít nhất 8 ký tự"
+        />
+        <PasswordField
+          label="Nhập lại mật khẩu mới"
+          name="confirm_password"
+          autoComplete="new-password"
+          minLength={8}
+          maxLength={128}
+        />
         {error && (
           <p role="alert" className="text-bad">
             {error}
           </p>
         )}
-        {done && <p className="text-good">Đã đổi mật khẩu.</p>}
+        {done && <p role="status" className="text-good">Đã đổi mật khẩu.</p>}
         <button className="button button-primary" disabled={busy}>
           Đổi mật khẩu
         </button>
@@ -190,9 +184,9 @@ export function Account() {
               {error}
             </p>
           )}
-          <Orders key={"orders"+user.id} />
-          <ChangePasswordBox />
+          <Orders key={"orders" + user.id} />
           <FeedbackBox key={user.id} />
+          <ChangePasswordBox />
         </div>
       )}
     </RequireUser>

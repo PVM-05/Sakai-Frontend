@@ -1,7 +1,7 @@
 "use client";
 import { Orders } from "./orders";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   api,
   errorText,
@@ -20,12 +20,15 @@ import { RequireUser } from "./auth";
 function useChange(reload: () => Promise<void>) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   async function change(path: string, method: string, body: unknown) {
     setBusy(true);
     setError("");
+    setDone(false);
     try {
       await api(path, method, body);
       await reload();
+      setDone(true);
       return true;
     } catch (reason) {
       setError(errorText(reason));
@@ -34,13 +37,34 @@ function useChange(reload: () => Promise<void>) {
       setBusy(false);
     }
   }
-  return { error, busy, change };
+  return { error, busy, done, change };
 }
 
 function ErrorLine({ text }: { text: string }) {
   return text ? (
     <p role="alert" className="my-4 text-bad">
       {text}
+    </p>
+  ) : null;
+}
+
+// EN: On a phone the form is far above the list, so bring it into view when editing starts.
+// VI: Trên điện thoại, biểu mẫu nằm xa phía trên danh sách nên cần cuộn tới khi bấm Sửa.
+function useFormFocus() {
+  const box = useRef<HTMLDivElement>(null);
+  function show() {
+    requestAnimationFrame(() => {
+      box.current?.querySelector<HTMLElement>("input, select")?.focus({ preventScroll: true });
+      box.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  return { box, show };
+}
+
+function Saved({ show }: { show: boolean }) {
+  return show ? (
+    <p role="status" className="text-good">
+      Đã lưu.
     </p>
   ) : null;
 }
@@ -53,8 +77,9 @@ const row = "flex flex-wrap items-start justify-between gap-4 border-b border-li
 // của dòng được chọn.
 function Products() {
   const { data, error: loadError, reload } = useLoad<AdminProduct[]>("/admin/products");
-  const { error, busy, change } = useChange(reload);
+  const { error, busy, done, change } = useChange(reload);
   const [editing, setEditing] = useState<AdminProduct | null>(null);
+  const { box, show } = useFormFocus();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +106,8 @@ function Products() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
-      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4 self-start">
+      <div ref={box} className="self-start">
+      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4">
         <h2 className="text-xl font-semibold">
           {editing ? `Sửa ${editing.name}` : "Thêm sản phẩm"}
         </h2>
@@ -148,6 +174,7 @@ function Products() {
           Hiện trên trang chủ
         </label>
         <ErrorLine text={error} />
+        <Saved show={done && !editing} />
         <div className="flex flex-wrap gap-3">
           <button className="button button-primary" disabled={busy}>
             Lưu sản phẩm
@@ -159,6 +186,7 @@ function Products() {
           )}
         </div>
       </form>
+      </div>
       <div>
         <ErrorLine text={loadError} />
         {data?.length === 0 && <p className="text-muted">Chưa có sản phẩm nào.</p>}
@@ -168,10 +196,10 @@ function Products() {
               <div className="min-w-0">
                 <p className="font-medium break-words">{product.name}</p>
                 <p className="mt-1 text-sm break-all text-muted">
-                  {money(product.price)} · {product.category} · /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
+                  {money(product.price)} · {product.category === "skill" ? "Skill AI" : "Tool"} · /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
                 </p>
               </div>
-              <button className="button" onClick={() => setEditing(product)}>
+              <button className="button" onClick={() => { setEditing(product); show(); }}>
                 Sửa
               </button>
             </li>
@@ -187,8 +215,9 @@ function Products() {
 function Releases() {
   const { data: products, error: productError } = useLoad<AdminProduct[]>("/admin/products");
   const { data, error: loadError, reload } = useLoad<AdminRelease[]>("/admin/releases");
-  const { error, busy, change } = useChange(reload);
+  const { error, busy, done, change } = useChange(reload);
   const [editing, setEditing] = useState<AdminRelease | null>(null);
+  const { box, show } = useFormFocus();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -212,7 +241,8 @@ function Releases() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
-      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4 self-start">
+      <div ref={box} className="self-start">
+      <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4">
         <h2 className="text-xl font-semibold">
           {editing ? `Sửa bản ${editing.version}` : "Thêm phiên bản"}
         </h2>
@@ -267,6 +297,7 @@ function Releases() {
           Hiện trên trang sản phẩm
         </label>
         <ErrorLine text={error} />
+        <Saved show={done && !editing} />
         <div className="flex flex-wrap gap-3">
           <button className="button button-primary" disabled={busy}>
             Lưu phiên bản
@@ -278,6 +309,7 @@ function Releases() {
           )}
         </div>
       </form>
+      </div>
       <div>
         <ErrorLine text={loadError || productError} />
         {data?.length === 0 && <p className="text-muted">Chưa có phiên bản nào.</p>}
@@ -294,7 +326,7 @@ function Releases() {
                   tải, tạo ngày {formatDate(release.created_at)}
                 </p>
               </div>
-              <button className="button" onClick={() => setEditing(release)}>
+              <button className="button" onClick={() => { setEditing(release); show(); }}>
                 Sửa
               </button>
             </li>
@@ -327,9 +359,10 @@ function Users({ currentId }: { currentId: number }) {
               <button
                 className="button"
                 disabled={busy}
-                onClick={() =>
-                  change(`/admin/users/${user.id}`, "PATCH", { is_active: !user.is_active })
-                }
+                onClick={() => {
+                  if (user.is_active && !confirm(`Khóa tài khoản ${user.email}? Người này sẽ không đăng nhập được.`)) return;
+                  change(`/admin/users/${user.id}`, "PATCH", { is_active: !user.is_active });
+                }}
               >
                 {user.is_active ? "Khóa" : "Mở khóa"}
               </button>
@@ -379,7 +412,7 @@ const sections = { orders: "Đơn hàng", products: "Sản phẩm", releases: "P
 type Section = keyof typeof sections;
 
 export function Admin() {
-  const [section, setSection] = useState<Section>("products");
+  const [section, setSection] = useState<Section>("orders");
   return (
     <RequireUser admin>
       {(user) => (
