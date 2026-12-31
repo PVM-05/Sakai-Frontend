@@ -57,6 +57,8 @@ export type Order = {
 export type Feedback = {
   id: number;
   message: string;
+  reply: string | null;
+  replied_at: string | null;
   is_resolved: boolean;
   created_at: string;
 };

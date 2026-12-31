@@ -113,7 +113,7 @@ function Ask({ order }: { order: Order }) {
         )}
         {done && (
           <p role="status" className="mt-3 text-good">
-            Đã gửi. Trạng thái xử lý nằm trong <Link className="underline" href="/tai-khoan">Tài khoản</Link>.
+            Đã gửi. Câu trả lời sẽ hiện trong <Link className="underline" href="/tai-khoan">Tài khoản</Link>.
           </p>
         )}
         <button className="button mt-4" disabled={busy}>

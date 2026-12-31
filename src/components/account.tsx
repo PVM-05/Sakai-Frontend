@@ -52,7 +52,7 @@ function FeedbackBox() {
         )}
         {done && (
           <p role="status" className="mt-3 text-good">
-            Đã gửi góp ý. Bạn xem được trạng thái xử lý ở danh sách bên dưới.
+            Đã gửi góp ý. Câu trả lời sẽ hiện ở danh sách bên dưới.
           </p>
         )}
         <button className="button button-primary mt-4" disabled={busy}>
@@ -67,6 +67,15 @@ function FeedbackBox() {
               <p className="mt-1 text-sm text-muted">
                 {formatDate(item.created_at)}, {item.is_resolved ? "đã xử lý" : "đang chờ xử lý"}
               </p>
+              {item.reply && (
+                <div className="mt-3 rounded-md bg-panel px-4 py-3">
+                  <p className="text-sm font-semibold">
+                    Sakai trả lời
+                    {item.replied_at && `, ngày ${formatDate(item.replied_at)}`}
+                  </p>
+                  <p className="mt-1 break-words whitespace-pre-line">{item.reply}</p>
+                </div>
+              )}
             </li>
           ))}
         </ul>
