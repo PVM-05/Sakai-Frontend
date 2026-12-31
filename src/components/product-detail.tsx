@@ -3,7 +3,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import {
   formatDate,
   money,
@@ -12,14 +12,15 @@ import {
 } from "@/lib/api";
 import { showcaseOf } from "@/lib/showcase";
 import { useLoad } from "@/lib/use-load";
+import { Download } from "./download";
 import { Faq } from "./faq";
 import { Gallery } from "./gallery";
 import { Purchase } from "./orders";
+import { ProductSkeleton } from "./skeleton";
 import "./product.css";
 
-// EN: The newest version comes first. A plain link is used because the backend redirects to a
-// file.
-// VI: Bản mới nhất đứng đầu. Dùng thẻ liên kết thường vì backend chuyển hướng đến tệp.
+// EN: The newest version comes first.
+// VI: Bản mới nhất đứng đầu.
 function Releases({ releases }: { releases: Release[] }) {
   return (
     <section>
@@ -44,9 +45,7 @@ function Releases({ releases }: { releases: Release[] }) {
                 </p>
               )}
             </div>
-            <a className="button" href={`/api/releases/${release.id}/download`}>
-              Tải bản {release.version}
-            </a>
+            <Download label={`Tải bản ${release.version}`} primary={false} />
           </li>
         ))}
       </ul>
@@ -58,21 +57,28 @@ function Releases({ releases }: { releases: Release[] }) {
 // VI: Trên điện thoại, giữ giá trong tầm tay khi khung đặt mua nằm ngoài màn hình.
 function BuyBar({ product }: { product: Product }) {
   const [hidden, setHidden] = useState(true);
+  const bar = useRef<HTMLDivElement>(null);
+  // EN: Next.js keeps earlier product pages in the document, so look only inside this page.
+  // VI: Next.js giữ lại các trang sản phẩm đã mở, nên chỉ tìm trong trang này.
+  const box = () => bar.current!.parentElement!.querySelector("#mua")!;
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       setHidden(entry.isIntersecting),
     );
-    observer.observe(document.getElementById("mua")!);
+    observer.observe(box());
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="buybar" hidden={hidden}>
+    <div className="buybar" hidden={hidden} ref={bar}>
       <strong className={product.price ? "text-accent" : "text-good"}>
         {money(product.price)}
       </strong>
-      <a className="button button-primary" href="#mua">
+      <button
+        className="button button-primary"
+        onClick={() => box().scrollIntoView({ block: "center" })}
+      >
         {product.price ? "Đến mục đặt mua" : "Đến mục tải về"}
-      </a>
+      </button>
     </div>
   );
 }
@@ -86,27 +92,34 @@ export function ProductDetail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
-  const { data, error, reload } = useLoad<Product>(
+  const { data, error, missing, reload } = useLoad<Product>(
     `/products/${encodeURIComponent(slug)}`,
   );
   if (error) {
     return (
       <div className="page">
-        <p role="alert" className="text-bad">
-          {error}
+        <h1 className="text-3xl font-semibold">
+          {missing ? "Không tìm thấy sản phẩm" : "Chưa mở được sản phẩm"}
+        </h1>
+        <p role="alert" className="mt-3 text-muted">
+          {missing
+            ? "Đường dẫn bị sai hoặc sản phẩm không còn bán."
+            : error}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button className="button" onClick={reload}>
-            Thử lại
-          </button>
-          <Link className="button" href="/#san-pham">
+          {!missing && (
+            <button className="button button-primary" onClick={reload}>
+              Thử lại
+            </button>
+          )}
+          <Link className={missing ? "button button-primary" : "button"} href="/#san-pham">
             Xem kho sản phẩm
           </Link>
         </div>
       </div>
     );
   }
-  if (!data) return <p className="page text-muted">Đang tải sản phẩm</p>;
+  if (!data) return <ProductSkeleton />;
   const showcase = showcaseOf(data.slug);
   return (
     <div className="wrap product">
@@ -155,9 +168,7 @@ export function ProductDetail({
         </div>
       </div>
       <Faq />
-      {(data.price > 0 || data.releases.length > 0) && (
-        <BuyBar product={data} />
-      )}
+      <BuyBar product={data} />
     </div>
   );
 }

@@ -86,7 +86,7 @@ export function Header() {
   );
   return (
     <header
-      className="border-b border-line"
+      className="site-header border-b border-line"
       onKeyDown={(event) => {
         if (event.key === "Escape") close();
       }}

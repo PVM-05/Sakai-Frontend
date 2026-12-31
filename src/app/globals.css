@@ -18,6 +18,7 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-padding-top: 72px;
   }
 
   body {
@@ -53,6 +54,26 @@
   }
 }
 
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-workspace);
+}
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.bone {
+  display: block;
+  border-radius: 6px;
+  background-color: #ebe5d8;
+}
 .wrap {
   width: min(1160px, 88%);
   margin: auto;
@@ -347,6 +368,17 @@ summary:hover {
 .auth-form {
   align-self: center;
 }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.back:hover {
+  color: var(--color-accent);
+}
 .order {
   display: grid;
   grid-template-columns: 84px 1fr auto;
@@ -535,6 +567,11 @@ details[open] summary:after {
     translate: 0 14px;
   }
 }
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
 @keyframes ink {
   from {
     opacity: 0;
@@ -561,8 +598,15 @@ details[open] summary:after {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* EN: Smooth only after a click. While the page opens, a running smooth scroll adds to the
+     jump made when products appear and overshoots. */
+  /* VI: Chỉ cuộn mượt sau khi bấm. Lúc mở trang, cuộn mượt cộng với bước nhảy khi sản phẩm
+     hiện ra sẽ vượt quá đích. */
+  html:focus-within {
     scroll-behavior: smooth;
+  }
+  .skeleton .bone {
+    animation: pulse 1.4s ease-in-out infinite alternate;
   }
   .maples {
     display: block;

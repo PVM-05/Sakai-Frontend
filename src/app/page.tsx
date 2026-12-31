@@ -46,15 +46,15 @@ export default function Home() {
             {[
               [
                 "Chọn sản phẩm",
-                "Xem mô tả và giá. Với sản phẩm miễn phí, bạn có thể tải ngay khi có phiên bản.",
+                "Xem mô tả và giá. Với sản phẩm miễn phí, bạn có thể tải ngay.",
               ],
               [
                 "Gửi đơn mua",
-                "Đăng nhập bằng email bạn đang dùng rồi xác nhận đặt mua. Sakai sẽ liên hệ qua email để hướng dẫn thanh toán.",
+                "Đăng nhập bằng email bạn đang dùng rồi xác nhận đặt mua. Trang đơn hàng sẽ hiện số tiền và cách thanh toán.",
               ],
               [
                 "Nhận sản phẩm",
-                "Sau khi Sakai xác nhận đã nhận tiền, mở Đơn hàng trong Tài khoản để tải bản phát hành hoặc nhận tệp qua email.",
+                "Sau khi Sakai xác nhận đã nhận tiền, nút tải sẽ hiện trên trang đơn hàng. Bạn mở lại đơn trong Tài khoản khi cần.",
               ],
             ].map(([title, text], i) => (
               <article key={title}>
@@ -67,7 +67,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <Faq />
+        <Faq id="faq" />
       </div>
     </>
   );

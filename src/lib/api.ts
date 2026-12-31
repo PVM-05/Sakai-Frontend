@@ -34,6 +34,25 @@ export type AdminRelease = Release & {
   download_count: number;
 };
 
+export const orderStatuses = {
+  pending: "Chờ thanh toán",
+  paid: "Đã thanh toán",
+  cancelled: "Đã hủy",
+};
+
+export type Order = {
+  id: number;
+  code: string;
+  price: number;
+  product: Product;
+  status: keyof typeof orderStatuses;
+  created_at: string;
+  payment: { bank: string; account: string; holder: string } | null;
+  // EN: Only in the administrator's list.
+  // VI: Chỉ có trong danh sách của quản trị.
+  email?: string;
+};
+
 export type Feedback = {
   id: number;
   message: string;

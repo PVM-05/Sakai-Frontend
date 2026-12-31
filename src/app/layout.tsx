@@ -22,8 +22,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <AuthProvider>
+          <a className="skip button" href="#noi-dung">
+            Đến nội dung chính
+          </a>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="noi-dung" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <footer className="border-t border-line">
             <div className="wrap foot">
               <p>Sakai, skill AI và công cụ cho người sáng tạo.</p>

@@ -1,31 +1,21 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { Art } from "./art";
 import { useAuth } from "./auth";
+import { Download } from "./download";
 import {
   api,
   errorText,
   formatDate,
   money,
-  type Product,
+  orderStatuses as statuses,
+  type Order,
   type ProductDetail,
 } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
-
-const statuses = {
-  pending: "Chờ xác nhận",
-  paid: "Đã thanh toán",
-  cancelled: "Đã hủy",
-};
-type Order = {
-  id: number;
-  price: number;
-  product: Product;
-  status: keyof typeof statuses;
-  created_at: string;
-  email?: string;
-};
 
 export function Orders({ admin = false }: { admin?: boolean }) {
   const { data, error, reload } = useLoad<Order[]>(
@@ -33,10 +23,23 @@ export function Orders({ admin = false }: { admin?: boolean }) {
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  async function decide(id: number, status: "paid" | "cancelled") {
+  const [status, setStatus] = useState<Order["status"] | "all">("all");
+  const [search, setSearch] = useState("");
+  // EN: Matches the transfer message, the order number or the email.
+  // VI: Khớp với nội dung chuyển khoản, số đơn hoặc email.
+  const wanted = search.trim().toLowerCase().replace(/^#/, "");
+  const found = data?.filter(
+    (o) =>
+      !wanted ||
+      String(o.id) === wanted ||
+      o.code.toLowerCase() === wanted ||
+      o.email?.toLowerCase().includes(wanted),
+  );
+  const orders = found?.filter((o) => status === "all" || o.status === status);
+  async function decide(id: number, next: "paid" | "cancelled") {
     if (
       !confirm(
-        (status === "paid"
+        (next === "paid"
           ? "Đã nhận đủ tiền và mở quyền tải cho đơn"
           : "Hủy đơn") +
           " #" +
@@ -48,7 +51,7 @@ export function Orders({ admin = false }: { admin?: boolean }) {
     setBusy(true);
     setNotice("");
     try {
-      await api("/admin/orders/" + id, "PATCH", { status });
+      await api("/admin/orders/" + id, "PATCH", { status: next });
       await reload();
     } catch (e) {
       setNotice(errorText(e));
@@ -61,8 +64,44 @@ export function Orders({ admin = false }: { admin?: boolean }) {
       <h2 className="text-2xl font-semibold">Đơn hàng</h2>
       {(error || notice) && (
         <p role="alert" className="text-bad">
-          {error || notice}
+          {error || notice}{" "}
+          {error && (
+            <button className="button" onClick={reload}>
+              Thử lại
+            </button>
+          )}
         </p>
+      )}
+      {admin && data && data.length > 0 && (
+        <>
+        <label className="search">
+          <Search size={18} />
+          <span className="sr-only">Tìm đơn</span>
+          <input
+            type="search"
+            placeholder="Mã đơn hoặc email"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <div className="filters">
+          {(["all", "pending", "paid", "cancelled"] as const).map((key) => (
+            <button
+              key={key}
+              aria-pressed={key === status}
+              onClick={() => setStatus(key)}
+            >
+              {key === "all" ? "Tất cả" : statuses[key]}
+              <span className="count">
+                {found?.filter((o) => key === "all" || o.status === key).length}
+              </span>
+            </button>
+          ))}
+        </div>
+        </>
+      )}
+      {data && data.length > 0 && !orders?.length && (
+        <p className="text-muted">Không có đơn nào khớp.</p>
       )}
       {!error && !data && <p className="text-muted">Đang tải đơn hàng</p>}
       {data?.length === 0 && (
@@ -75,7 +114,7 @@ export function Orders({ admin = false }: { admin?: boolean }) {
           )}
         </div>
       )}
-      {data?.map((o) => (
+      {orders?.map((o) => (
         <article className="panel order" key={o.id}>
           <Art id={o.product.id} className="order-art" />
           <div className="min-w-0">
@@ -94,6 +133,11 @@ export function Orders({ admin = false }: { admin?: boolean }) {
                 <a href={"mailto:" + o.email} className="break-all underline">
                   {o.email}
                 </a>
+                {o.status === "pending" && (
+                  <p className="text-sm">
+                    Nội dung chuyển khoản: <strong>{o.code}</strong>
+                  </p>
+                )}
                 {o.status === "pending" && (
                   <div className="flex flex-wrap gap-3">
                     <button
@@ -114,12 +158,15 @@ export function Orders({ admin = false }: { admin?: boolean }) {
                 )}
               </>
             ) : (
-              <Link
-                className="text-accent underline"
-                href={"/san-pham/" + o.product.slug}
-              >
-                {o.status === "paid" ? "Nhận sản phẩm" : "Xem sản phẩm"}
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                {o.status === "paid" && <Download />}
+                <Link
+                  className={"button" + (o.status === "pending" ? " button-primary" : "")}
+                  href={"/don-hang/" + o.id}
+                >
+                  {o.status === "pending" ? "Thanh toán" : "Xem đơn"}
+                </Link>
+              </div>
             )}
           </div>
         </article>
@@ -128,13 +175,8 @@ export function Orders({ admin = false }: { admin?: boolean }) {
   );
 }
 
-function Checkout({
-  product: p,
-  email,
-}: {
-  product: ProductDetail;
-  email: string;
-}) {
+function Checkout({ product: p }: { product: ProductDetail }) {
+  const router = useRouter();
   const { data, error, reload } = useLoad<Order[]>("/orders");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -145,49 +187,52 @@ function Checkout({
     setBusy(true);
     setNotice("");
     try {
-      await api("/orders", "POST", { product_id: p.id, price: p.price });
-      await reload();
+      const { id } = await api<Order>("/orders", "POST", {
+        product_id: p.id,
+        price: p.price,
+      });
+      router.push("/don-hang/" + id);
     } catch (e) {
       setNotice(errorText(e));
     } finally {
       setBusy(false);
     }
   }
-  if (error) return <p role="alert">{error}</p>;
+  if (error)
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <button className="button" onClick={reload}>
+          Thử lại
+        </button>
+      </>
+    );
   if (!data) return <p>Đang kiểm tra đơn hàng…</p>;
   if (order?.status === "paid")
     return (
       <div className="grid gap-3">
         <strong>Đơn #{order.id} đã thanh toán</strong>
-        {p.releases.length ? (
-          p.releases.map((r) => (
-            <a
-              className="button button-primary"
-              key={r.id}
-              href={"/api/releases/" + r.id + "/download"}
-            >
-              Tải bản {r.version}
-            </a>
-          ))
-        ) : (
-          <p>Chưa có tệp tải trực tiếp. Sakai sẽ gửi sản phẩm qua {email}.</p>
-        )}
+        <Download />
+        <Link className="underline" href={"/don-hang/" + order.id}>
+          Xem đơn hàng
+        </Link>
       </div>
     );
   if (order)
     return (
-      <p role="status">
-        Đơn #{order.id}, {money(order.price)}, đang chờ xác nhận. Sakai sẽ liên
-        hệ qua {email} để hướng dẫn thanh toán.{" "}
-        <Link className="underline" href="/tai-khoan">
-          Xem đơn hàng
+      <>
+        <p role="status">
+          Bạn đã đặt mua, đơn #{order.id}, {money(order.price)}.
+        </p>
+        <Link className="button button-primary" href={"/don-hang/" + order.id}>
+          Tiếp tục thanh toán
         </Link>
-      </p>
+      </>
     );
   return (
     <>
       <p>
-        Sakai sẽ gửi hướng dẫn thanh toán qua {email}. Đặt mua chưa trừ tiền.
+        Đặt mua chưa trừ tiền. Cách thanh toán hiện ở bước tiếp theo.
       </p>
       <button className="button button-primary" disabled={busy} onClick={buy}>
         {busy ? "Đang gửi…" : "Xác nhận đặt mua"}
@@ -199,25 +244,13 @@ function Checkout({
 export function Purchase({ product: p }: { product: ProductDetail }) {
   const { user, error } = useAuth();
   if (!p.price) {
-    const latest = p.releases[0];
     return (
       <div id="mua" className="buy">
         <p className="price text-good">{money(p.price)}</p>
-        {latest ? (
-          <>
-            <a
-              className="button button-primary"
-              href={`/api/releases/${latest.id}/download`}
-            >
-              Tải bản {latest.version}
-            </a>
-            <p className="text-sm text-muted">Không cần tạo tài khoản.</p>
-          </>
-        ) : (
-          <p className="text-muted">
-            Chưa có bản nào được phát hành. Khi có, nút tải sẽ nằm ở đây.
-          </p>
-        )}
+        <Download />
+        <p className="text-sm text-muted">
+          Mở trang phát hành trên GitHub. Không cần tạo tài khoản.
+        </p>
       </div>
     );
   }
@@ -225,13 +258,12 @@ export function Purchase({ product: p }: { product: ProductDetail }) {
     <div id="mua" className="buy">
       <p className="price text-accent">{money(p.price)}</p>
       {user ? (
-        <Checkout key={user.id} product={p} email={user.email} />
+        <Checkout key={user.id} product={p} />
       ) : (
         error || (
           <Link
             className="button button-primary"
-            href="/dang-nhap"
-            onClick={() => sessionStorage.setItem("purchase", p.slug)}
+            href={"/dang-nhap?tiep=/san-pham/" + p.slug}
           >
             Đăng nhập để đặt mua
           </Link>

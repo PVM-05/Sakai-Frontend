@@ -1,17 +1,6 @@
 .product {
   padding-block: 20px 40px;
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.back:hover {
-  color: var(--color-accent);
-}
 .product-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -120,7 +109,6 @@
   background: var(--color-panel);
   line-height: 1.6;
   overflow-wrap: anywhere;
-  scroll-margin-top: 20px;
 }
 .buy .price {
   font-size: 30px;
@@ -162,7 +150,7 @@
 @media (min-width: 901px) and (min-height: 720px) {
   .product-side {
     position: sticky;
-    top: 24px;
+    top: 98px;
   }
 }
 @media (max-width: 900px) {
@@ -200,4 +188,7 @@
     padding: 5px 5%;
     overflow-x: auto;
   }
+}
+.stage.bone {
+  background-color: #ebe5d8;
 }

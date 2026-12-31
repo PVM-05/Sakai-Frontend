@@ -3,13 +3,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, errorText } from "./api";
+import { api, ApiError, errorText } from "./api";
 
 // EN: Loads data when the page opens. Call reload after adding or editing.
 /** Tải dữ liệu khi mở trang. Gọi reload sau khi thêm hoặc sửa. */
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
+  // EN: True when the address does not exist (404) or is malformed (422), where trying again is pointless.
+  // VI: Đúng khi địa chỉ không tồn tại (404) hoặc sai định dạng (422), thử lại cũng vô ích.
+  const [missing, setMissing] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -31,11 +34,15 @@ export function useLoad<T>(path: string) {
         setData(result);
         setError("");
       })
-      .catch((reason) => active && setError(errorText(reason)));
+      .catch((reason) => {
+        if (!active) return;
+        setError(errorText(reason));
+        setMissing(reason instanceof ApiError && [404, 422].includes(reason.status));
+      });
     return () => {
       active = false;
     };
   }, [path]);
 
-  return { data, error, reload };
+  return { data, error, missing, reload };
 }
