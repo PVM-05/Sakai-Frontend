@@ -192,3 +192,80 @@
 .stage.bone {
   background-color: #ebe5d8;
 }
+
+.gallery .zoom-gallery,
+.gallery .start-gallery,
+.gallery-bar button,
+.lightbox button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.gallery .zoom-gallery,
+.gallery .start-gallery {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: #111c;
+  color: white;
+  backdrop-filter: blur(4px);
+}
+.gallery .start-gallery {
+  left: 50%;
+  top: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+}
+.gallery-bar {
+  float: right;
+  margin-left: 12px;
+}
+.gallery figure {
+  display: flow-root;
+}
+.gallery-bar button:hover {
+  background: #19253110;
+}
+.lightbox {
+  margin: auto;
+  width: min(94vw, 1300px);
+  background: #192531;
+  color: white;
+  border-radius: 16px;
+}
+.lightbox header {
+  position: static;
+  background: #192531;
+  color: white;
+  min-height: 56px;
+}
+.lightbox .stage {
+  height: calc(90dvh - 60px);
+  width: 100%;
+  aspect-ratio: auto;
+}
+.lightbox::backdrop {
+  background: #07111be6;
+}
+.lightbox button:hover,
+.gallery .zoom-gallery:hover,
+.gallery .start-gallery:hover {
+  background: var(--color-accent);
+}
+body:has(.lightbox[open]) {
+  overflow: hidden;
+}
+.gallery figcaption,
+.thumbs button {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] {
+    animation: arrive 0.2s ease-out;
+  }
+}

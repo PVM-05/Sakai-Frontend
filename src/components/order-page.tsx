@@ -225,6 +225,7 @@ function OrderView({ id, email }: { id: string; email: string }) {
         {order.status === "paid" && (
           <>
             <h2>Nhận sản phẩm</h2>
+            <Link className="text-accent underline" href="/tai-khoan#thu-vien">Xem các phiên bản trong thư viện</Link>
             {order.product.latest ? (
               <>
                 <p>Sakai đã nhận tiền. Bạn có thể quay lại trang này để tải bất cứ lúc nào.</p>

@@ -4,14 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { formatDate, money, type Product } from "@/lib/api";
-import { showcaseOf } from "@/lib/showcase";
 import { Art } from "./art";
 import { Download } from "./download";
 import "./featured.css";
 
 export function Featured({ product: p }: { product: Product }) {
   const page = "/san-pham/" + p.slug;
-  const features = showcaseOf(p.slug)?.features ?? [];
+  const features = p.showcase.features.slice(0, 4);
   return (
     <article className="featured">
       <Link href={page} className="featured-image" aria-label={`Xem ${p.name}`}>
@@ -25,14 +24,27 @@ export function Featured({ product: p }: { product: Product }) {
         ) : (
           <Art id={p.id} className="size-full" />
         )}
+        {p.showcase.media.length > 1 && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black/80 px-3 py-2 text-xs font-medium text-white">
+            Xem bộ sưu tập · {p.showcase.media.length}
+          </span>
+        )}
       </Link>
       <div>
+        <div className="mb-4 flex flex-wrap gap-2 text-sm font-medium">
+          <span className="rounded-full bg-ink px-3 py-1 text-panel">
+            {p.category === "skill" ? "Skill AI" : "Tool"}
+          </span>
+          <span className="rounded-full border border-line px-3 py-1">
+            {money(p.price)}
+          </span>
+        </div>
         <h3>{p.name}</h3>
         <p className="lead">{p.summary}</p>
         {features.length > 0 && (
           <ul>
-            {features.map((feature) => (
-              <li key={feature}>
+            {features.map((feature, i) => (
+              <li key={i}>
                 <Check size={17} />
                 {feature}
               </li>
@@ -53,11 +65,11 @@ export function Featured({ product: p }: { product: Product }) {
             </>
           )}
         </div>
-        <p className="mt-4 text-sm text-muted">
-          {money(p.price)}
-          {p.latest &&
-            `, phiên bản ${p.latest.version} ngày ${formatDate(p.latest.created_at)}`}
-        </p>
+        {p.latest && (
+          <p className="mt-4 text-sm text-muted">
+            Phiên bản {p.latest.version} · {formatDate(p.latest.created_at)}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -65,7 +77,11 @@ export function Featured({ product: p }: { product: Product }) {
 
 export function FeaturedSkeleton() {
   return (
-    <div role="status" aria-label="Đang tải sản phẩm" className="featured skeleton">
+    <div
+      role="status"
+      aria-label="Đang tải sản phẩm"
+      className="featured skeleton"
+    >
       <div className="featured-image bone" />
       <div>
         <i className="bone h-10 w-3/4" />

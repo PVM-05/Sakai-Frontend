@@ -7,6 +7,7 @@ import { useState } from "react";
 import { api, errorText, formatDate, type Feedback } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { RequireUser, useAuth } from "./auth";
+import { Library } from "./library";
 import { Orders } from "./orders";
 import { PasswordField } from "./password-field";
 
@@ -38,7 +39,7 @@ function FeedbackBox() {
 
   const shownError = error || loadError;
   return (
-    <section className="mt-12">
+    <section id="gop-y" className="mt-12">
       <h2 className="text-2xl font-semibold">Góp ý và báo lỗi</h2>
       <form onSubmit={submit} className="panel mt-5">
         <label className="block">
@@ -118,7 +119,7 @@ function ChangePasswordBox() {
   }
 
   return (
-    <section className="mt-12">
+    <section id="mat-khau" className="mt-12">
       <h2 className="text-2xl font-semibold">Đổi mật khẩu</h2>
       <p className="mt-2 text-muted">
         Đổi xong, các thiết bị khác sẽ phải đăng nhập lại.
@@ -193,7 +194,11 @@ export function Account() {
               {error}
             </p>
           )}
-          <Orders key={"orders" + user.id} />
+          <nav aria-label="Mục tài khoản" className="my-7 flex flex-wrap gap-x-5 border-y border-line text-sm font-medium">
+           {[["thu-vien","Thư viện"],["don-hang","Đơn hàng"],["gop-y","Hỗ trợ"],["mat-khau","Mật khẩu"]].map(([id,label])=><a className="inline-flex min-h-12 items-center hover:text-accent" key={id} href={"#"+id}>{label}</a>)}
+          </nav>
+          <Library key={user.id}/>
+          <div id="don-hang"><Orders key={"orders" + user.id} /></div>
           <FeedbackBox key={user.id} />
           <ChangePasswordBox />
         </div>

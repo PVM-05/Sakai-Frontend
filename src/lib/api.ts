@@ -14,6 +14,7 @@ export type User = {
 export type Release = { id: number; version: string; notes: string; created_at: string };
 
 export type Product = {
+  showcase: import("./showcase").Showcase;
   id: number;
   slug: string;
   category: "skill" | "tool";

@@ -1,4 +1,5 @@
 "use client";
+import { ShowcaseEditor } from "./showcase-editor";
 import { Orders } from "./orders";
 
 import { useRef, useState } from "react";
@@ -80,6 +81,7 @@ function Products() {
   const { error, busy, done, change } = useChange(reload);
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   const { box, show } = useFormFocus();
+  const [revision, resetEditor] = useState(0);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,6 +92,7 @@ function Products() {
       slug: values.get("slug"),
       category: values.get("category"),
       price: Number(values.get("price")),
+      showcase: JSON.parse(String(values.get("showcase"))),
       summary: values.get("summary"),
       description: values.get("description"),
       image_path: values.get("image_path") || null,
@@ -99,13 +102,14 @@ function Products() {
       ? await change(`/admin/products/${editing.id}`, "PUT", body)
       : await change("/admin/products", "POST", body);
     if (saved) {
+      resetEditor(n=>n+1);
       form.reset();
       setEditing(null);
     }
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div ref={box} className="self-start">
       <form key={editing?.id ?? "new"} onSubmit={submit} className="panel space-y-4">
         <h2 className="text-xl font-semibold">
@@ -164,6 +168,7 @@ function Products() {
             defaultValue={editing?.image_path ?? ""}
           />
         </label>
+        <ShowcaseEditor key={revision} initial={editing?.showcase}/>
         <label className="flex min-h-11 items-center gap-3">
           <input
             className="size-5 accent-accent"
@@ -171,11 +176,12 @@ function Products() {
             type="checkbox"
             defaultChecked={editing?.is_published}
           />
-          Hiện trên trang chủ
+          Mở bán trên cửa hàng
         </label>
+        <p className="text-xs text-muted">Khi ngừng bán, khách đã mua vẫn tải được các phiên bản đang hiện. Để thu hồi tệp, hãy ẩn phiên bản đó.</p>
         <ErrorLine text={error} />
         <Saved show={done && !editing} />
-        <div className="flex flex-wrap gap-3">
+        <div className="sticky bottom-0 flex flex-wrap gap-3 border-t border-line bg-panel py-3">
           <button className="button button-primary" disabled={busy}>
             Lưu sản phẩm
           </button>
@@ -194,7 +200,9 @@ function Products() {
           {data?.map((product) => (
             <li key={product.id} className={row}>
               <div className="min-w-0">
-                <p className="font-medium break-words">{product.name}</p>
+                <p className="font-semibold break-words">{product.name}</p>
+                <p className="text-sm mt-1 text-muted">{product.showcase.media.length} ảnh và video · {product.showcase.features.length} tính năng</p>
+                {!product.latest && <p className="text-sm mt-1 text-accent">Chưa có phiên bản tải về</p>}
                 <p className="mt-1 text-sm break-all text-muted">
                   {money(product.price)} · {product.category === "skill" ? "Skill AI" : "Tool"} · /san-pham/{product.slug}, {product.is_published ? "đang hiện" : "đang ẩn"}
                 </p>

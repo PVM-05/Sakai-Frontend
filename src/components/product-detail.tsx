@@ -10,7 +10,6 @@ import {
   type ProductDetail as Product,
   type Release,
 } from "@/lib/api";
-import { showcaseOf } from "@/lib/showcase";
 import { useLoad } from "@/lib/use-load";
 import { Download } from "./download";
 import { Faq } from "./faq";
@@ -106,9 +105,7 @@ export function ProductDetail({
           {missing ? "Không tìm thấy sản phẩm" : "Chưa mở được sản phẩm"}
         </h1>
         <p role="alert" className="mt-3 text-muted">
-          {missing
-            ? "Đường dẫn bị sai hoặc sản phẩm không còn bán."
-            : error}
+          {missing ? "Đường dẫn bị sai hoặc sản phẩm không còn bán." : error}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {!missing && (
@@ -116,7 +113,10 @@ export function ProductDetail({
               Thử lại
             </button>
           )}
-          <Link className={missing ? "button button-primary" : "button"} href="/#san-pham">
+          <Link
+            className={missing ? "button button-primary" : "button"}
+            href="/#san-pham"
+          >
             Xem kho sản phẩm
           </Link>
         </div>
@@ -124,7 +124,7 @@ export function ProductDetail({
     );
   }
   if (!data) return <ProductSkeleton />;
-  const showcase = showcaseOf(data.slug);
+  const showcase = data.showcase;
   return (
     <div className="wrap product">
       <Link className="back" href="/#san-pham">
@@ -132,32 +132,48 @@ export function ProductDetail({
         Kho sản phẩm
       </Link>
       <div className="product-grid">
-        <Gallery key={data.id} product={data} media={showcase?.media ?? []} />
+        <Gallery key={data.id} product={data} media={showcase.media} />
         <div className="product-side">
+          <p className="mb-3 break-words text-xs font-semibold uppercase tracking-widest text-accent">
+            {data.category === "skill" ? "Skill AI" : "Tool"}
+            {data.latest && " · v" + data.latest.version}
+          </p>
           <h1>{data.name}</h1>
           <p className="lead">{data.summary}</p>
           <Purchase key={data.id} product={data} />
-          {showcase && (
+          {showcase.features.length > 0 && (
             <>
               <h2>Làm được gì</h2>
               <ul className="features">
-                {showcase.features.map((feature) => (
-                  <li key={feature}>
+                {showcase.features.map((feature, i) => (
+                  <li key={i}>
                     <Check size={17} />
                     {feature}
                   </li>
                 ))}
               </ul>
+            </>
+          )}
+          {showcase.needs.length > 0 && (
+            <>
               <h2>Cần có trước khi cài</h2>
               <ul className="needs">
-                {showcase.needs.map((need) => (
-                  <li key={need}>{need}</li>
+                {showcase.needs.map((need, i) => (
+                  <li key={i}>{need}</li>
                 ))}
               </ul>
             </>
           )}
         </div>
         <div className="product-more">
+          {showcase.guide && (
+            <section className="panel">
+              <h2>Hướng dẫn sử dụng</h2>
+              <p className="mt-4 whitespace-pre-line break-words leading-relaxed">
+                {showcase.guide}
+              </p>
+            </section>
+          )}
           {data.description && (
             <section>
               <h2>Giới thiệu</h2>
